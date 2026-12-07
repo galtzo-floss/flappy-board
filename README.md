@@ -370,8 +370,12 @@ npm run readme:images   # needs Chrome or Chromium; set CHROME to its path if ne
 ## Release
 
 1. Update `CHANGELOG.md` and `version` in `package.json`.
-2. Push a matching tag, such as `v0.1.0`. CI publishes to npm (needs the
-   `NPM_TOKEN` secret) and creates a GitHub release.
+2. Push a matching tag, such as `v0.2.0`. The release workflow publishes to
+   npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers)
+   (no npm token, provenance included) and creates a GitHub release.
+
+npm trusts `.github/workflows/release.yml` in this repository. Renaming that
+file means updating the trusted publisher on npmjs.com.
 
 ## License
 
