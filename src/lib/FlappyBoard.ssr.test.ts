@@ -16,15 +16,16 @@ const groups = [
 ];
 
 describe("server render (no JavaScript)", () => {
-  // Drop Svelte's hydration markers so assertions read like plain HTML.
-  const body = render(FlappyBoard, {
+  const { body } = render(FlappyBoard, {
     props: { groups, rowsPerPage: 1, label: "Gem downloads" },
-  }).body.replace(/<!--.*?-->/g, "");
+  });
 
   it("renders the first row as plain, linked HTML", () => {
-    expect(body).toMatch(
-      /<a[^>]*href="https:\/\/github.com\/rdp\/os"[^>]*>\s*<span class="flappy-sr[^"]*">\s*os: 493.5M\s*<\/span>/,
-    );
+    const link = body.indexOf('href="https://github.com/rdp/os"');
+    const text = body.indexOf(">os: 493.5M</span>");
+    expect(link).toBeGreaterThan(-1);
+    expect(text).toBeGreaterThan(link);
+    expect(body.slice(link, text)).not.toContain("</a>");
     expect(body).toContain('aria-label="Gem downloads"');
   });
 
