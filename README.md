@@ -86,8 +86,24 @@ Bind the component (`bind:this={board}`) and call `next()`, `previousPage()`,
 
 - Width is computed from every row in every group, and missing rows render
   blank, so the board never changes size.
-- Rotation pauses while hovered, focused, or off-screen, and with
-  `prefers-reduced-motion` (manual next still works, without flaps).
+
+## Accessibility
+
+- **No JavaScript:** the server render is a plain list of linked rows
+  showing the first page. Buttons appear only after JavaScript loads, since
+  they would not work before.
+- **Screen readers:** the flap glyphs are hidden. Each row exposes its full
+  label and value once, inside a list, and empty slots are hidden.
+  Automatic rotation is silent. Next and group changes made by the viewer
+  are announced politely, such as "Top 24, page 2 of 4".
+- **Controls:** native buttons, so they work with keyboard and touch, with a
+  visible focus ring and 44px touch targets. Each one points at the rows it
+  controls with `aria-controls`.
+- **Pausing:** rotation pauses while the board is hovered with a mouse,
+  while anything in it has focus, and while it is off-screen. A tap does not
+  pause it, because touch has no hover-out.
+- **Reduced motion:** with `prefers-reduced-motion`, the board starts still
+  and never rotates on its own. Next still works, without the flap animation.
 
 ## Variants
 

@@ -140,6 +140,14 @@
     Math.ceil((allGroups[boardState.groupIndex]?.rows.length ?? 0) / perPage),
   );
 
+  const uid = $props.id();
+  // Buttons only work with JavaScript, so they appear after mount. Without
+  // JavaScript the board is plain, linked HTML.
+  let mounted = $state(false);
+  // Polite announcement for changes the viewer asked for. Automatic rotation
+  // never writes here, so screen readers are not interrupted.
+  let announcement = $state("");
+
   let root = $state<HTMLElement>();
   let board = $state<HTMLElement>();
 
@@ -164,6 +172,7 @@
   }
 
   onMount(() => {
+    mounted = true;
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const syncMotion = () => {
       if (motion?.matches) controller.pause("reduced-motion");
@@ -197,17 +206,28 @@
     };
   });
 
+  function announce() {
+    const g = allGroups[controller.state.groupIndex];
+    const where =
+      pageCount > 1 ? `page ${controller.state.page + 1} of ${pageCount}` : "";
+    announcement = [g?.label, where].filter(Boolean).join(", ");
+  }
+
   /** Show the next page. */
   export function next() {
     controller.next();
+    announce();
   }
   /** Show the previous page. */
   export function previousPage() {
     controller.previous();
+    announce();
   }
   /** Switch to a group by id. */
   export function selectGroup(id: string) {
+    const before = controller.state.groupIndex;
     controller.selectGroup(id);
+    if (controller.state.groupIndex !== before) announce();
   }
   /** Pause automatic rotation. */
   export function pause() {
@@ -220,6 +240,14 @@
 
   function blank(char: string | undefined) {
     return char === undefined || char === " " ? " " : char;
+  }
+
+  // Touch and pen have no real hover: a tap would pause the board for good.
+  function onpointerenter(event: PointerEvent) {
+    if (event.pointerType === "mouse") controller.pause("hover");
+  }
+  function onpointerleave() {
+    controller.resume("hover");
   }
 
   function onfocusin() {
@@ -269,19 +297,20 @@
   style:--flappy-columns={layout.columns}
   aria-label={label}
   data-paused={boardState.paused || undefined}
-  onmouseenter={() => controller.pause("hover")}
-  onmouseleave={() => controller.resume("hover")}
+  {onpointerenter}
+  {onpointerleave}
   {onfocusin}
   {onfocusout}
 >
-  {#if showControls && allGroups.length > 1}
+  {#if mounted && showControls && allGroups.length > 1}
     <div class="flappy-groups" role="group" aria-label="Groups">
       {#each allGroups as g, i (g.id)}
         <button
           type="button"
           class="flappy-button"
           aria-pressed={i === boardState.groupIndex}
-          onclick={() => controller.selectGroup(g.id)}
+          aria-controls="{uid}-rows"
+          onclick={() => selectGroup(g.id)}
         >
           {g.label}
         </button>
@@ -289,39 +318,42 @@
     </div>
   {/if}
 
-  <div bind:this={board} class="flappy-panel">
+  <ul bind:this={board} id="{uid}-rows" class="flappy-panel">
     {#each current as row, r (r)}
       {@const now = rowLines(row, layout, valueAlign)}
       {@const before = rowLines(previous[r], layout, valueAlign)}
-      <svelte:element
-        this={row?.href ? "a" : "div"}
-        class="flappy-row"
-        class:flappy-empty={!row}
-        href={row?.href}
-        title={row && isTruncated(row, layout)
-          ? `${row.label}: ${formatValue(row.value, false, locale)}`
-          : undefined}
-      >
-        {#if row}
-          <span class="flappy-sr">
-            {row.label}: {formatValue(row.value, false, locale)}
+      <!-- Empty slots keep the height fixed but are not list items to a screen reader. -->
+      <li class="flappy-slot" aria-hidden={row ? undefined : "true"}>
+        <svelte:element
+          this={row?.href ? "a" : "div"}
+          class="flappy-row"
+          class:flappy-empty={!row}
+          href={row?.href}
+          title={row && isTruncated(row, layout)
+            ? `${row.label}: ${formatValue(row.value, false, locale)}`
+            : undefined}
+        >
+          {#if row}
+            <span class="flappy-sr">
+              {row.label}: {formatValue(row.value, false, locale)}
+            </span>
+          {/if}
+          <span class="flappy-glyphs" aria-hidden="true">
+            {#each now as line, l (l)}
+              {@render cellsFor(r, l, line, before[l] ?? [])}
+            {/each}
           </span>
-        {/if}
-        <span class="flappy-glyphs" aria-hidden="true">
-          {#each now as line, l (l)}
-            {@render cellsFor(r, l, line, before[l] ?? [])}
-          {/each}
-        </span>
-      </svelte:element>
+        </svelte:element>
+      </li>
     {/each}
-  </div>
+  </ul>
 
-  {#if showControls && pageCount > 1}
+  {#if mounted && showControls && pageCount > 1}
     <div class="flappy-controls">
       <button
         type="button"
         class="flappy-button"
-        aria-pressed={paused}
+        aria-controls="{uid}-rows"
         onclick={() => (paused = !paused)}
       >
         {paused ? "Play" : "Pause"}
@@ -329,12 +361,17 @@
       <button
         type="button"
         class="flappy-button"
-        onclick={() => controller.next()}
+        aria-controls="{uid}-rows"
+        onclick={next}
       >
         Next
       </button>
     </div>
   {/if}
+
+  <span class="flappy-sr" aria-live="polite" aria-atomic="true">
+    {announcement}
+  </span>
 </section>
 
 <style>
@@ -364,6 +401,10 @@
   }
 
   .flappy-panel {
+    margin: 0;
+    list-style: none;
+    /* Before JavaScript fits the board, scroll rather than spill. */
+    overflow-x: auto;
     display: inline-flex;
     flex-direction: column;
     gap: var(--flappy-row-gap, 0.25rem);
@@ -384,6 +425,10 @@
     border-radius: var(--flappy-board-radius, 0.375rem);
   }
 
+  .flappy-slot {
+    display: block;
+  }
+
   .flappy-row {
     --_glow: var(--flappy-glow, none);
     display: block;
@@ -396,7 +441,8 @@
   .flappy-row:hover,
   .flappy-row:focus-visible,
   .flappy-panel:not(:has(.flappy-row:hover, .flappy-row:focus-visible))
-    .flappy-row:first-child {
+    .flappy-slot:first-child
+    .flappy-row {
     --_glow: var(--flappy-active-glow, var(--flappy-glow, none));
   }
 

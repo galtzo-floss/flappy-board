@@ -8,6 +8,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Accessibility: rows render as a list. Buttons render only after JavaScript
+  loads. Viewer-initiated changes are announced politely. Buttons carry
+  `aria-controls`. Touch no longer pauses the board.
+
 - Svelte 5 + TypeScript package scaffold, CI, and tag-driven npm release.
 - `FlappyBoard` component, ported from Palmyra's split-flap board: staggered
   flaps, responsive column fitting (inline, stacked, then truncated), fixed
