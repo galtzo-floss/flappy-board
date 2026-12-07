@@ -1,0 +1,62 @@
+/*
+ * flappy-board neutral theme.
+ * Light tiles on light pages, dark tiles on dark pages.
+ * Follows prefers-color-scheme, or set data-color-scheme="light|dark"
+ * on any ancestor to force one.
+ */
+.flappy-theme-neutral,
+[data-color-scheme="light"] .flappy-theme-neutral,
+.flappy-theme-neutral[data-color-scheme="light"] {
+  --flappy-board-bg: #e4e3de;
+  --flappy-board-border: #c9c7c0;
+  --flappy-board-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6), 0 4px 12px rgb(0 0 0 / 0.08);
+  --flappy-cell-bg: #fbfbf9;
+  --flappy-cell-fg: #1d1e22;
+  --flappy-label-cell-bg: #f1f0ec;
+  --flappy-label-cell-fg: #1d1e22;
+  --flappy-cell-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.06), inset 0 -1px 0 rgb(0 0 0 / 0.12);
+  --flappy-split-color: rgb(0 0 0 / 0.18);
+  --flappy-leaf-shade: 0.85;
+  --flappy-focus-ring: #2458c6;
+  --flappy-button-active-bg: #1d1e22;
+  --flappy-button-active-fg: #fbfbf9;
+}
+
+@media (prefers-color-scheme: dark) {
+  .flappy-theme-neutral {
+    --flappy-board-bg: #1c1d21;
+    --flappy-board-border: #2e3036;
+    --flappy-board-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08), 0 6px 16px rgb(0 0 0 / 0.3);
+    --flappy-cell-bg: #2a2c31;
+    --flappy-cell-fg: #f4f4f2;
+    --flappy-label-cell-bg: #24262b;
+    --flappy-label-cell-fg: #f4f4f2;
+    --flappy-cell-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.25);
+    --flappy-split-color: rgb(0 0 0 / 0.45);
+    --flappy-leaf-shade: 0.7;
+    --flappy-focus-ring: #7aa7ff;
+    --flappy-button-active-bg: #f4f4f2;
+    --flappy-button-active-fg: #1d1e22;
+  }
+}
+
+[data-color-scheme="dark"] .flappy-theme-neutral,
+.flappy-theme-neutral[data-color-scheme="dark"] {
+  --flappy-board-bg: #1c1d21;
+  --flappy-board-border: #2e3036;
+  --flappy-board-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08), 0 6px 16px rgb(0 0 0 / 0.3);
+  --flappy-cell-bg: #2a2c31;
+  --flappy-cell-fg: #f4f4f2;
+  --flappy-label-cell-bg: #24262b;
+  --flappy-label-cell-fg: #f4f4f2;
+  --flappy-cell-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.25);
+  --flappy-split-color: rgb(0 0 0 / 0.45);
+  --flappy-leaf-shade: 0.7;
+  --flappy-focus-ring: #7aa7ff;
+  --flappy-button-active-bg: #f4f4f2;
+  --flappy-button-active-fg: #1d1e22;
+}

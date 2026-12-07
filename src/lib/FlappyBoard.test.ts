@@ -124,4 +124,58 @@ describe("FlappyBoard", () => {
     expect(queryByRole("button")).toBeNull();
     expect(container.querySelectorAll(".flappy-row")).toHaveLength(1);
   });
+
+  it("marks label, spacer, and value cells for theming", () => {
+    const { container } = render(FlappyBoard, {
+      props: { rows: [{ label: "ab", value: "c" }], rowsPerPage: 1 },
+    });
+    const kinds = [...container.querySelectorAll(".flappy-cell")].map(
+      (c) => c.classList[1],
+    );
+    expect(kinds).toEqual([
+      "flappy-label",
+      "flappy-label",
+      "flappy-spacer",
+      "flappy-value",
+    ]);
+  });
+
+  it("stacks when asked, like Palmyra's brand over term", () => {
+    const { container } = render(FlappyBoard, {
+      props: {
+        rows: [{ label: "Palmyra", value: "Statistics" }],
+        layout: "stacked",
+        valueAlign: "start",
+        rowsPerPage: 1,
+      },
+    });
+    expect(container.querySelectorAll(".flappy-line")).toHaveLength(2);
+    expect(container.querySelector("section")?.classList).toContain(
+      "flappy-stacked",
+    );
+  });
+
+  it("exposes full numbers to assistive tech", () => {
+    const { container } = render(FlappyBoard, {
+      props: { rows: [{ label: "downloads", value: 1234567 }] },
+    });
+    expect(srText(container)).toEqual(["downloads: 1,234,567"]);
+    expect(container.querySelector(".flappy-row")?.hasAttribute("title")).toBe(
+      false,
+    );
+  });
+
+  it("adds a title with the full text when cut short", () => {
+    const { container } = render(FlappyBoard, {
+      props: {
+        rows: [{ label: "activesupport", value: 1234567 }],
+        labelWidth: 6,
+        valueWidth: 4,
+      },
+    });
+    expect(container.querySelector(".flappy-row")?.getAttribute("title")).toBe(
+      "activesupport: 1,234,567",
+    );
+    expect(srText(container)).toEqual(["activesupport: 1,234,567"]);
+  });
 });

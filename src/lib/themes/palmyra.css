@@ -1,0 +1,91 @@
+/*
+ * flappy-board Palmyra theme.
+ * Reproduces Palmyra's original split-flap styling from the host page's
+ * Palmyra design tokens (--site-*, --font-*, --radius-md). It follows
+ * Palmyra's own light/dark switch (html.dark), so it needs those tokens.
+ *
+ * Use with layout="stacked" and valueAlign="start", where every row shares
+ * the brand name as its label.
+ */
+.flappy-theme-palmyra {
+  --flappy-font: var(--font-mono);
+  --flappy-font-size: clamp(
+    0.62rem,
+    calc(var(--flappy-cell-width) * 1.06),
+    1.38rem
+  );
+  --flappy-cell-width: clamp(
+    0.95rem,
+    calc((100cqw - 4rem) / var(--flappy-columns, 13)),
+    1.3rem
+  );
+  --flappy-cell-height: 2.4rem;
+  --flappy-cell-gap: 0.18rem;
+  --flappy-row-gap: 0.25rem;
+  --flappy-cell-radius: 0.3rem;
+  --flappy-stagger: 96ms;
+  --flappy-flip-duration: 640ms;
+  --flappy-flip-overlap: 70ms;
+
+  --flappy-board-radius: var(--radius-md);
+  --flappy-board-padding: 0.5rem;
+  --flappy-board-border: var(--site-accent-border);
+  --flappy-board-bg: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--site-page-surface) 94%, transparent),
+    color-mix(in srgb, var(--site-page-surface-muted) 84%, black 6%)
+  );
+  --flappy-board-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 24%, transparent),
+    0 6px 16px color-mix(in srgb, black 8%, transparent);
+
+  /* Rotating cells (Palmyra's terms). */
+  --flappy-cell-fg: var(--site-text-strong);
+  --flappy-cell-bg: color-mix(
+    in srgb,
+    var(--site-page-surface-muted) 88%,
+    black 12%
+  );
+  --flappy-cell-face:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, white 10%, transparent),
+      transparent 35%
+    ),
+    color-mix(in srgb, var(--site-page-surface-muted) 88%, black 10%);
+  --flappy-cell-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--site-page-border) 82%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, black 18%, transparent);
+
+  /* Static cells (Palmyra's brand name). */
+  --flappy-label-cell-fg: var(--site-text-strong);
+  --flappy-label-cell-bg: color-mix(
+    in srgb,
+    var(--site-page-surface) 92%,
+    black 10%
+  );
+  --flappy-label-cell-face:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, white 14%, transparent),
+      transparent 38%
+    ),
+    color-mix(in srgb, var(--site-page-surface) 92%, black 8%);
+  --flappy-label-cell-shadow:
+    inset 0 0 0 1px
+      color-mix(in srgb, var(--site-accent-border) 92%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, black 14%, transparent);
+
+  --flappy-split-color: color-mix(in srgb, black 28%, transparent);
+  --flappy-leaf-out-bg: color-mix(
+    in srgb,
+    var(--site-page-surface-muted) 86%,
+    black 18%
+  );
+  --flappy-leaf-in-bg: color-mix(
+    in srgb,
+    var(--site-page-surface) 92%,
+    black 6%
+  );
+  --flappy-button-border: var(--site-page-border);
+}
