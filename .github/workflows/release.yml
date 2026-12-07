@@ -3,7 +3,8 @@ name: Release
 # Push a semver tag (v1.2.3) to publish that version to npm.
 #
 # Publishing uses npm trusted publishing (OIDC): no npm token is stored.
-# npm trusts this workflow file in galtzo-floss/flappy-board; see
+# npm trusts this workflow file and the `npm` environment in
+# galtzo-floss/flappy-board; see
 # https://docs.npmjs.com/trusted-publishers. Provenance is automatic.
 on:
   push:
@@ -16,6 +17,9 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # npm's trusted publisher names this environment, which only v* tags can
+    # deploy to.
+    environment: npm
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

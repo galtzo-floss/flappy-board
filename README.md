@@ -73,6 +73,18 @@ Pass `rows` instead of `groups` for a single set.
 - `valueAlign`: `"end"` (default) or `"start"`.
 - `reducedMotion`: `true` or `false` forces reduced motion on or off. By
   default the board follows `prefers-reduced-motion`.
+- `labelOverflow`: `"truncate"` (default) or `"wrap"`. See [Fitting](#fitting).
+- `preferWrap`: with `labelOverflow="wrap"`, balance a long label over two
+  lines even when it fits on one.
+- `display`: `"cells"` (default) or `"phrase"`. See
+  [Phrase display](#phrase-display).
+- `uppercase`: uppercase cell text. Default `true`. Done in JavaScript, so
+  `ß` becomes `SS` across two cells instead of overflowing one.
+- `dir`: text direction for the board. Defaults to the page's.
+- `fitMetrics`: `{ cell, gap, padding }` in px, used to decide how many
+  columns fit, instead of measuring the rendered cells.
+- `style`: inline style for the board element, such as
+  `--flappy-stagger: 42ms`.
 - `locale`: locale for numeric values. Default `"en-US"`, so server and
   client render the same text.
 - `controls`: show group, pause, and next buttons. Default `true` for full.
@@ -91,6 +103,20 @@ Bind the component (`bind:this={board}`) and call `next()`, `previousPage()`,
 
 - Width is computed from every row in every group, and missing rows render
   blank, so the board never changes size.
+
+## Phrase display
+
+`display="phrase"` shows each label and value as whole text instead of
+cells. The value swaps as a unit, with a short flip-in. Use it for scripts
+that cannot be split into cells, such as Arabic, where letters join, and
+for right-to-left pages:
+
+```svelte
+<FlappyBoard display="phrase" dir="rtl" {rows} />
+```
+
+Phrase styling has its own properties; see
+[Custom properties](#custom-properties).
 
 ## Accessibility
 
@@ -145,6 +171,24 @@ When the board is too wide for its container, it tries these in order:
 <img src="docs/images/narrow.png" width="250" alt="At 375px, each value moves under its label">
 <img src="docs/images/compact-narrow.png" width="300" alt="At 300px, the compact board shortens the label to OAUTH2… and the number to 2.2K">
 
+With `labelOverflow="wrap"`, a stacked label that is too wide is never cut.
+It wraps at the cell edge, as split-flap boards do. The board tries, in
+order:
+
+1. Label and value each on their own line (skipped with `preferWrap`).
+2. A narrower board where the rest of the label continues on the value's
+   line, then a blank cell, then the value.
+3. Narrower still: the label on two lines and the value on a third.
+
+```svelte
+<FlappyBoard
+  layout="stacked"
+  labelOverflow="wrap"
+  valueAlign="start"
+  rows={terms.map((value) => ({ label: "Letter to LDS", value }))}
+/>
+```
+
 Assistive tech always gets the full label and value. Rows that were cut also
 get a `title` tooltip with the full text.
 
@@ -182,8 +226,9 @@ import "flappy-board/themes/palmyra.css"; // Palmyra's original look
 are tested to meet WCAG AA (4.5:1).
 
 `palmyra` reads Palmyra's design tokens (`--site-*`, `--font-mono`,
-`--radius-md`) and follows Palmyra's `html.dark`. Use it with
-`layout="stacked"`, `valueAlign="start"`, and the brand as every row's label.
+`--font-ui`, `--radius-md`) and follows Palmyra's `html.dark`. Use it with
+`layout="stacked"`, `labelOverflow="wrap"`, `valueAlign="start"`, and the
+brand as every row's label. Add `display="phrase"` for right-to-left pages.
 Put the class on the board itself, because the cell width depends on the
 column count.
 
@@ -220,7 +265,8 @@ Text:
 - `--flappy-font`: font family. Defaults to the system monospace font.
 - `--flappy-font-size`: font size. Defaults to scaling with the cell width.
 - `--flappy-font-weight`: font weight. Default `700`.
-- `--flappy-text-transform`: text transform. Default `uppercase`.
+- `--flappy-text-transform`: CSS text transform. Default `none`; use the
+  `uppercase` prop instead.
 - `--flappy-glow`: `text-shadow` for every row. Default `none`.
 - `--flappy-active-glow`: `text-shadow` for the active row (hovered or
   focused, else the first).
@@ -237,6 +283,20 @@ Flaps:
 - `--flappy-leaf-out-bg`, `--flappy-leaf-in-bg`: leaf backgrounds while
   flipping.
 - `--flappy-leaf-shade`: brightness of a leaf at its steepest. Default `0.7`.
+
+Phrase display:
+
+- `--flappy-phrase-font`, `--flappy-phrase-font-size`,
+  `--flappy-phrase-font-weight`, `--flappy-phrase-letter-spacing`,
+  `--flappy-phrase-fg`: phrase text.
+- `--flappy-phrase-padding`, `--flappy-phrase-radius`: both boxes.
+- `--flappy-phrase-label-bg`, `--flappy-phrase-label-border`,
+  `--flappy-phrase-label-shadow`: the label box.
+- `--flappy-phrase-window-bg`, `--flappy-phrase-window-border`,
+  `--flappy-phrase-window-shadow`, `--flappy-phrase-window-min-height`: the
+  value box.
+- `--flappy-phrase-duration`, `--flappy-phrase-easing`: the swap animation.
+- `--flappy-phrase-min-width`: the board's minimum width. Default `28rem`.
 
 Buttons and focus:
 
@@ -306,7 +366,9 @@ With a bundler, `import "flappy-board/standalone"` does the same.
   Properties win over attributes, which win over the JSON child.
 - **Attributes:** the props, in kebab case: `group`, `interval`,
   `variant`, `rows-per-page`, `layout`, `label-width`, `value-width`,
-  `value-align`, `locale`, `label`, `controls`, `paused`, `reduced-motion`.
+  `value-align`, `locale`, `label`, `controls`, `paused`, `reduced-motion`,
+  `label-overflow`, `prefer-wrap`, `uppercase`, `display`. Set `dir` on the
+  element itself.
   `controls="false"` turns a boolean off. Changes apply live.
 - **Events:** `advance`, `groupchange`, and `pausechange`, as bubbling
   `CustomEvent`s with the same `detail` as the Svelte callbacks.
@@ -374,8 +436,9 @@ npm run readme:images   # needs Chrome or Chromium; set CHROME to its path if ne
    npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers)
    (no npm token, provenance included) and creates a GitHub release.
 
-npm trusts `.github/workflows/release.yml` in this repository. Renaming that
-file means updating the trusted publisher on npmjs.com.
+npm trusts `.github/workflows/release.yml` and the `npm` environment in this
+repository (limited to `v*` tags). Renaming either
+means updating the trusted publisher on npmjs.com.
 
 ## License
 

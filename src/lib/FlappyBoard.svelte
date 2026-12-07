@@ -9,8 +9,7 @@
     DEFAULT_METRICS,
     formatValue,
     isTruncated,
-    lineKinds,
-    rowLines,
+    rowCells,
   } from "./layout.js";
   import type { CellMetrics } from "./layout.js";
   import type { BoardGroup, BoardRow, BoardVariant } from "./types.js";
@@ -45,6 +44,28 @@
      * follows the viewer's `prefers-reduced-motion` setting.
      */
     reducedMotion?: boolean;
+    /**
+     * When a stacked label is wider than the board: `truncate` cuts it with
+     * an ellipsis, `wrap` continues it on the next line. Default `truncate`.
+     */
+    labelOverflow?: "truncate" | "wrap";
+    /** With `labelOverflow="wrap"`, balance a long label over two lines even when it fits on one. */
+    preferWrap?: boolean;
+    /** Uppercase cell text (in JavaScript, so `ß` takes two cells). Default `true`. */
+    uppercase?: boolean;
+    /**
+     * `cells` (default) shows split-flap cells. `phrase` shows each label and
+     * value as whole text that swaps as a unit, for scripts that cannot be
+     * split into cells, such as Arabic, or right-to-left pages.
+     */
+    display?: "cells" | "phrase";
+    /** Text direction for the board. Defaults to the page's. */
+    dir?: "ltr" | "rtl" | "auto";
+    /**
+     * Cell size used to decide how many columns fit. By default the board
+     * measures its rendered cells.
+     */
+    fitMetrics?: CellMetrics;
     /** Paused by the user. Bindable. */
     paused?: boolean;
     /** Show pause, next, and group buttons. Defaults to true for `full`. */
@@ -52,6 +73,8 @@
     /** Accessible name for the board. */
     label?: string;
     class?: string;
+    /** Inline style for the board element, such as `--flappy-stagger: 42ms`. */
+    style?: string;
     onadvance?: (detail: BoardEvents["advance"]) => void;
     ongroupchange?: (detail: BoardEvents["groupchange"]) => void;
     onpausechange?: (detail: BoardEvents["pausechange"]) => void;
@@ -70,10 +93,17 @@
     valueAlign = "end",
     locale = DEFAULT_LOCALE,
     reducedMotion,
+    labelOverflow = "truncate",
+    preferWrap = false,
+    uppercase = true,
+    display = "cells",
+    dir,
+    fitMetrics,
     paused = $bindable(false),
     controls,
     label = "Board",
     class: className = "",
+    style,
     onadvance,
     ongroupchange,
     onpausechange,
@@ -132,7 +162,16 @@
   const layout = $derived(
     computeBoardLayout(
       allGroups.flatMap((g) => g.rows),
-      { maxColumns, labelWidth, valueWidth, locale, arrangement },
+      {
+        maxColumns,
+        labelWidth,
+        valueWidth,
+        locale,
+        arrangement,
+        labelOverflow,
+        preferWrap,
+        uppercase,
+      },
     ),
   );
 
@@ -161,18 +200,20 @@
     if (!root || !board) return;
     const cell = board.querySelector<HTMLElement>(".flappy-cell");
     const line = cell?.parentElement;
-    const metrics: CellMetrics = cell
-      ? {
-          cell: cell.getBoundingClientRect().width || DEFAULT_METRICS.cell,
-          gap:
-            parseFloat(getComputedStyle(line ?? cell).columnGap) ||
-            DEFAULT_METRICS.gap,
-          padding:
-            board.getBoundingClientRect().width -
-              (line?.getBoundingClientRect().width ?? 0) ||
-            DEFAULT_METRICS.padding,
-        }
-      : DEFAULT_METRICS;
+    const metrics: CellMetrics = fitMetrics
+      ? fitMetrics
+      : cell
+        ? {
+            cell: cell.getBoundingClientRect().width || DEFAULT_METRICS.cell,
+            gap:
+              parseFloat(getComputedStyle(line ?? cell).columnGap) ||
+              DEFAULT_METRICS.gap,
+            padding:
+              board.getBoundingClientRect().width -
+                (line?.getBoundingClientRect().width ?? 0) ||
+              DEFAULT_METRICS.padding,
+          }
+        : DEFAULT_METRICS;
     const width = root.getBoundingClientRect().width;
     maxColumns = width > 0 ? columnsForWidth(width, metrics) : null;
   }
@@ -276,11 +317,11 @@
 
 {#snippet cellsFor(
   rowIndex: number,
-  lineIndex: number,
   now: string[],
   before: string[],
+  kinds: string[],
+  order: number[],
 )}
-  {@const kinds = lineKinds(layout, lineIndex)}
   <span class="flappy-line">
     {#each now as char, i (i)}
       {@const from = blank(before[i])}
@@ -289,7 +330,7 @@
       <span
         class="flappy-cell flappy-{kinds[i]}"
         class:flappy-changed={changed}
-        style:--flappy-i={i + rowIndex * 2}
+        style:--flappy-i={(order[i] ?? i) + rowIndex * 2}
       >
         <span class="flappy-half flappy-top">{to}</span>
         <span class="flappy-half flappy-bottom">{to}</span>
@@ -310,7 +351,10 @@
   class:flappy-stacked={layout.stacked}
   class:flappy-reduced-motion={reducedMotion === true}
   class:flappy-full-motion={reducedMotion === false}
+  class:flappy-phrases-mode={display === "phrase"}
+  {style}
   style:--flappy-columns={layout.columns}
+  {dir}
   aria-label={label}
   data-paused={boardState.paused || undefined}
   {onpointerenter}
@@ -336,8 +380,8 @@
 
   <ul bind:this={board} id="{uid}-rows" class="flappy-panel">
     {#each current as row, r (r)}
-      {@const now = rowLines(row, layout, valueAlign)}
-      {@const before = rowLines(previous[r], layout, valueAlign)}
+      {@const now = rowCells(row, layout, valueAlign)}
+      {@const before = rowCells(previous[r], layout, valueAlign).lines}
       <!-- Empty slots keep the height fixed but are not list items to a screen reader. -->
       <li class="flappy-slot" aria-hidden={row ? undefined : "true"}>
         <svelte:element
@@ -354,11 +398,32 @@
               {row.label}: {formatValue(row.value, false, locale)}
             </span>
           {/if}
-          <span class="flappy-glyphs" aria-hidden="true">
-            {#each now as line, l (l)}
-              {@render cellsFor(r, l, line, before[l] ?? [])}
-            {/each}
-          </span>
+          {#if display === "phrase"}
+            <span class="flappy-phrases" aria-hidden="true">
+              <span class="flappy-phrase flappy-phrase-label">
+                {row?.label ?? "\u00A0"}
+              </span>
+              <span class="flappy-phrase-window">
+                {#key boardState.cycle}
+                  <span class="flappy-phrase flappy-phrase-value">
+                    {row ? formatValue(row.value, false, locale) : ""}
+                  </span>
+                {/key}
+              </span>
+            </span>
+          {:else}
+            <span class="flappy-glyphs" aria-hidden="true">
+              {#each now.lines as line, l (l)}
+                {@render cellsFor(
+                  r,
+                  line,
+                  before[l] ?? [],
+                  now.kinds[l] ?? [],
+                  now.order[l] ?? [],
+                )}
+              {/each}
+            </span>
+          {/if}
         </svelte:element>
       </li>
     {/each}
@@ -507,7 +572,7 @@
     font-weight: var(--flappy-font-weight, 700);
     line-height: 1;
     text-shadow: var(--_glow);
-    text-transform: var(--flappy-text-transform, uppercase);
+    text-transform: var(--flappy-text-transform, none);
     perspective: 240px;
     box-shadow: var(--flappy-cell-shadow, inset 0 -1px 0 rgb(0 0 0 / 0.25));
   }
@@ -625,6 +690,76 @@
     outline-offset: 2px;
   }
 
+  /* Phrase display: whole text per field, swapped as a unit. */
+  .flappy-phrases-mode .flappy-panel {
+    min-width: min(100%, var(--flappy-phrase-min-width, 28rem));
+  }
+
+  .flappy-phrases {
+    display: flex;
+    flex-direction: column;
+    gap: var(--flappy-row-gap, 0.25rem);
+  }
+
+  .flappy-phrase {
+    display: flex;
+    align-items: center;
+    color: var(--flappy-phrase-fg, var(--flappy-cell-fg, #f4f4f2));
+    font-family: var(--flappy-phrase-font, inherit);
+    font-size: var(--flappy-phrase-font-size, 1.15rem);
+    font-weight: var(--flappy-phrase-font-weight, 700);
+    letter-spacing: var(--flappy-phrase-letter-spacing, 0.02em);
+  }
+
+  .flappy-phrase-label {
+    padding: var(--flappy-phrase-padding, 0.5rem 0.75rem);
+    border: var(--flappy-phrase-label-border, 1px solid var(--_board-border));
+    border-radius: var(--flappy-phrase-radius, 0.5rem);
+    background: var(
+      --flappy-phrase-label-bg,
+      var(--flappy-label-cell-bg, var(--flappy-cell-bg, #2a2c31))
+    );
+    box-shadow: var(--flappy-phrase-label-shadow, none);
+  }
+
+  .flappy-phrase-window {
+    position: relative;
+    min-height: var(--flappy-phrase-window-min-height, 2.9rem);
+    overflow: hidden;
+    padding: var(--flappy-phrase-padding, 0.5rem 0.75rem);
+    border: var(--flappy-phrase-window-border, 1px solid var(--_board-border));
+    border-radius: var(--flappy-phrase-radius, 0.5rem);
+    background: var(--flappy-phrase-window-bg, var(--flappy-cell-bg, #2a2c31));
+    box-shadow: var(--flappy-phrase-window-shadow, none);
+  }
+
+  .flappy-phrase-value {
+    position: absolute;
+    inset: 0;
+    justify-content: center;
+    padding-inline: 0.75rem;
+    text-align: center;
+    animation: flappy-phrase-swap var(--flappy-phrase-duration, 620ms)
+      var(--flappy-phrase-easing, cubic-bezier(0.22, 0.8, 0.22, 1)) both;
+  }
+
+  @keyframes flappy-phrase-swap {
+    from {
+      opacity: 0;
+      transform: translateY(0.55rem) rotateX(-70deg);
+      filter: brightness(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) rotateX(0deg);
+      filter: brightness(1);
+    }
+  }
+
+  .flappy-reduced-motion .flappy-phrase-value {
+    animation: none;
+  }
+
   .flappy-sr {
     position: absolute;
     width: 1px;
@@ -641,6 +776,9 @@
   @media (prefers-reduced-motion: reduce) {
     .flappy-board:not(.flappy-full-motion) .flappy-leaf {
       display: none;
+    }
+    .flappy-board:not(.flappy-full-motion) .flappy-phrase-value {
+      animation: none;
     }
   }
 </style>

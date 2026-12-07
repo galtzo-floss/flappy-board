@@ -20,6 +20,19 @@ export interface LayoutOptions {
   arrangement?: "auto" | "inline" | "stacked";
   /** Locale for numeric values. Fixed by default so server and client agree. */
   locale?: string;
+  /**
+   * What a stacked label does when it is wider than the board.
+   * `truncate` cuts it with an ellipsis. `wrap` continues it on the next
+   * line, sharing the value's line when there is room. Default `truncate`.
+   */
+  labelOverflow?: "truncate" | "wrap";
+  /**
+   * With `labelOverflow: "wrap"`, wrap a long label to balance two lines even
+   * when one line would fit.
+   */
+  preferWrap?: boolean;
+  /** Uppercase text before splitting it into cells. Default `true`. */
+  uppercase?: boolean;
 }
 
 export interface BoardLayout {
@@ -36,11 +49,30 @@ export interface BoardLayout {
   /** Numeric values use short forms such as 3.7M. */
   compactNumbers: boolean;
   locale: string;
+  /**
+   * How a long label wraps when stacked: `none` (it fits or is truncated),
+   * `flow` (the rest of the label shares the value's line), or `lines` (the
+   * rest gets its own line, above the value).
+   */
+  wrap: "none" | "flow" | "lines";
+  /** Lines per row, the same for every row. */
+  linesPerRow: number;
+  /** Leading spaces are dropped from values (in `flow`, as Palmyra did). */
+  trimValues: boolean;
+  uppercase: boolean;
 }
 
 export type CellKind = "label" | "spacer" | "value";
 
 export const DEFAULT_LOCALE = "en-US";
+
+/** Text as the board shows it: uppercased unless turned off. */
+export function boardText(
+  value: string,
+  layout: Pick<BoardLayout, "uppercase" | "locale">,
+): string {
+  return layout.uppercase ? value.toLocaleUpperCase(layout.locale) : value;
+}
 
 /** Split text into display characters, keeping emoji and surrogate pairs whole. */
 export function toCharacters(value: string | number): string[] {
@@ -106,29 +138,43 @@ export function computeBoardLayout(
   options: LayoutOptions = {},
 ): BoardLayout {
   const locale = options.locale ?? DEFAULT_LOCALE;
+  const uppercase = options.uppercase ?? true;
+  const text = (value: string) =>
+    uppercase ? value.toLocaleUpperCase(locale) : value;
+  const base = {
+    locale,
+    uppercase,
+    wrap: "none",
+    linesPerRow: 1,
+    trimValues: false,
+  } as const;
   const spacer = Math.max(options.spacer ?? 1, 0);
   const max =
     options.maxColumns == null ? Infinity : Math.max(options.maxColumns, 1);
-  const labelWidth = options.labelWidth ?? longest(rows.map((r) => r.label));
+  const labelWidth =
+    options.labelWidth ?? longest(rows.map((r) => text(r.label)));
   const hasNumbers = rows.some((r) => typeof r.value === "number");
   const modes = hasNumbers ? [false, true] : [false];
   const valueWidthFor = (compact: boolean) =>
     options.valueWidth ??
-    longest(rows.map((r) => formatValue(r.value, compact, locale)));
+    longest(rows.map((r) => text(formatValue(r.value, compact, locale))));
+  const wrap = options.labelOverflow === "wrap";
+  const tryInline =
+    options.arrangement !== "stacked" && !(wrap && options.preferWrap);
 
-  for (const compactNumbers of options.arrangement === "stacked" ? [] : modes) {
+  for (const compactNumbers of tryInline ? modes : []) {
     const valueWidth = valueWidthFor(compactNumbers);
     const gap = labelWidth > 0 && valueWidth > 0 ? spacer : 0;
     const columns = labelWidth + gap + valueWidth;
     if (columns <= max) {
       return {
+        ...base,
         columns,
         labelWidth,
         valueWidth,
         spacer: gap,
         stacked: false,
         compactNumbers,
-        locale,
       };
     }
   }
@@ -141,13 +187,25 @@ export function computeBoardLayout(
     const room = Math.max(max - gap - valueWidth, 0);
     const label = Math.min(labelWidth, room);
     return {
+      ...base,
       columns: label + (label > 0 ? gap : 0) + valueWidth,
       labelWidth: label,
       valueWidth,
       spacer: label > 0 ? gap : 0,
       stacked: false,
       compactNumbers,
-      locale,
+    };
+  }
+
+  if (wrap) {
+    return {
+      ...base,
+      ...wrapLayout(
+        labelWidth,
+        rows.map((r) => text(formatValue(r.value, false, locale))),
+        max,
+        options.preferWrap ?? false,
+      ),
     };
   }
 
@@ -160,14 +218,93 @@ export function computeBoardLayout(
   }
   const columns = Math.min(natural, max);
   return {
+    ...base,
     columns,
     labelWidth: columns,
     valueWidth: columns,
     spacer: 0,
     stacked: true,
     compactNumbers,
-    locale,
+    linesPerRow: 2,
   };
+}
+
+function trimStart(value: string): string {
+  return value.replace(/^ +/, "");
+}
+
+/**
+ * Stacked layouts that wrap the label instead of cutting it. Ported from
+ * Palmyra's split-flap board, where the label is a brand name and the values
+ * rotate beneath it.
+ *
+ * - plain: label and value each get a line as wide as the longer of them.
+ * - flow: narrower; the rest of the label continues on the value's line,
+ *   then a blank cell, then the value.
+ * - lines: narrower still; the label takes two lines and the value a third.
+ *
+ * Picks the first that fits `max` columns, in that order (skipping plain
+ * with `preferWrap`). Before the width is known, it uses plain, or with
+ * `preferWrap` the narrower wrapped layout.
+ */
+function wrapLayout(
+  label: number,
+  values: string[],
+  max: number,
+  preferWrap: boolean,
+): Omit<BoardLayout, "locale" | "uppercase"> {
+  const rawValue = longest(values);
+  const common = { spacer: 0, stacked: true, compactNumbers: false };
+
+  const plainColumns = Math.max(label, rawValue);
+  const plain = {
+    ...common,
+    columns: plainColumns,
+    labelWidth: plainColumns,
+    valueWidth: plainColumns,
+    wrap: "none" as const,
+    linesPerRow: 2,
+    trimValues: false,
+  };
+
+  // Balance label and value over two lines; one blank cell separates them.
+  const unspaced = Math.max(rawValue, Math.ceil((label + rawValue) / 2));
+  const mightFlow = label > unspaced;
+  const trimmed = mightFlow ? longest(values.map(trimStart)) : rawValue;
+  const balanced = Math.max(
+    trimmed,
+    Math.ceil((label + trimmed + (mightFlow ? 1 : 0)) / 2),
+  );
+  const flowColumns = Math.max(trimmed, Math.min(label, balanced));
+  const flowSpill = Math.max(label - flowColumns, 0);
+  const flow = {
+    ...common,
+    columns: flowColumns,
+    labelWidth: flowColumns,
+    valueWidth: Math.max(flowColumns - flowSpill - (flowSpill > 0 ? 1 : 0), 0),
+    wrap: "flow" as const,
+    linesPerRow: 2,
+    trimValues: mightFlow,
+  };
+
+  const linesColumns = Math.max(rawValue, Math.ceil(label / 2));
+  const lines = {
+    ...common,
+    columns: linesColumns,
+    labelWidth: linesColumns,
+    valueWidth: linesColumns,
+    wrap: "lines" as const,
+    linesPerRow: label > linesColumns ? 3 : 2,
+    trimValues: false,
+  };
+
+  if (max === Infinity) {
+    if (!preferWrap) return plain;
+    return lines.columns < flow.columns ? lines : flow;
+  }
+  if (!preferWrap && plain.columns <= max) return plain;
+  if (flow.columns <= max) return flow;
+  return lines;
 }
 
 export interface CellMetrics {
@@ -209,7 +346,7 @@ export function columnsForWidth(
   return Math.max(columns, 1);
 }
 
-/** Text for a row's value under this layout. */
+/** Text for a row's value under this layout, before uppercasing. */
 export function valueText(
   row: BoardRow | undefined,
   layout: BoardLayout,
@@ -219,59 +356,120 @@ export function valueText(
     : "";
 }
 
+export interface RowCells {
+  /** Characters, one array per line. */
+  lines: string[][];
+  /** What each cell belongs to, for styling. */
+  kinds: CellKind[][];
+  /**
+   * Flap order for each cell. On stacked lines, value cells count from the
+   * start of the value, so wrapped label text before it adds no delay.
+   */
+  order: number[][];
+}
+
+function pad(chars: string[], width: number): string[] {
+  return [
+    ...chars,
+    ...Array.from({ length: Math.max(width - chars.length, 0) }, () => " "),
+  ];
+}
+
 /**
- * The character cells for one board row, as one line (inline) or two lines
- * (stacked). An empty slot renders as blank cells so the height stays fixed.
+ * The cells for one board row. An empty slot renders as blank cells with the
+ * same shape, so the board's height stays fixed.
  */
+export function rowCells(
+  row: BoardRow | undefined,
+  layout: BoardLayout,
+  valueAlign: "start" | "end" = "end",
+): RowCells {
+  const label = boardText(row?.label ?? "", layout);
+  let value = boardText(valueText(row, layout), layout);
+  if (layout.trimValues) value = trimStart(value);
+  const width = layout.columns;
+  const lines: string[][] = [];
+  const kinds: CellKind[][] = [];
+  const add = (chars: string[], kind: (i: number) => CellKind) => {
+    lines.push(chars);
+    kinds.push(chars.map((_, i) => kind(i)));
+  };
+
+  if (!layout.stacked) {
+    add(
+      [
+        ...fitCells(label, layout.labelWidth),
+        ...fitCells("", layout.spacer),
+        ...fitCells(value, layout.valueWidth, valueAlign),
+      ],
+      (i) =>
+        i < layout.labelWidth
+          ? "label"
+          : i < layout.labelWidth + layout.spacer
+            ? "spacer"
+            : "value",
+    );
+  } else if (layout.wrap === "flow") {
+    const chars = toCharacters(label);
+    const spill = chars.slice(width);
+    add(pad(chars.slice(0, width), width), () => "label");
+    if (spill.length > 0) {
+      const room = Math.max(width - spill.length - 1, 0);
+      add([...spill, " ", ...fitCells(value, room, valueAlign)], (i) =>
+        i < spill.length ? "label" : i === spill.length ? "spacer" : "value",
+      );
+    } else {
+      add(fitCells(value, width, valueAlign), () => "value");
+    }
+  } else if (layout.wrap === "lines") {
+    const chars = toCharacters(label);
+    add(pad(chars.slice(0, width), width), () => "label");
+    if (layout.linesPerRow === 3) {
+      add(pad(chars.slice(width, width * 2), width), () => "label");
+    }
+    add(fitCells(value, width, valueAlign), () => "value");
+  } else {
+    add(fitCells(label, width), () => "label");
+    add(fitCells(value, width, valueAlign), () => "value");
+  }
+
+  const order = kinds.map((line) => {
+    const start = layout.stacked ? Math.max(line.indexOf("value"), 0) : 0;
+    return line.map((kind, i) => (kind === "value" ? i - start : i));
+  });
+  return { lines, kinds, order };
+}
+
+/** The character cells for one board row: one line inline, more when stacked. */
 export function rowLines(
   row: BoardRow | undefined,
   layout: BoardLayout,
   valueAlign: "start" | "end" = "end",
 ): string[][] {
-  const label = row?.label ?? "";
-  const value = valueText(row, layout);
-  if (layout.stacked) {
-    return [
-      fitCells(label, layout.columns),
-      fitCells(value, layout.columns, valueAlign),
-    ];
-  }
-  return [
-    [
-      ...fitCells(label, layout.labelWidth),
-      ...fitCells("", layout.spacer),
-      ...fitCells(value, layout.valueWidth, valueAlign),
-    ],
-  ];
+  return rowCells(row, layout, valueAlign).lines;
 }
 
-/** Whether each cell on a line belongs to the label, the spacer, or the value. */
+/**
+ * Whether each cell on a line belongs to the label, the spacer, or the value.
+ * When labels wrap, kinds vary by row: use `rowCells` instead.
+ */
 export function lineKinds(layout: BoardLayout, lineIndex: number): CellKind[] {
-  if (layout.stacked) {
-    return Array.from({ length: layout.columns }, () =>
-      lineIndex === 0 ? "label" : "value",
-    );
-  }
-  return Array.from({ length: layout.columns }, (_, i) =>
-    i < layout.labelWidth
-      ? "label"
-      : i < layout.labelWidth + layout.spacer
-        ? "spacer"
-        : "value",
+  return (
+    rowCells({ label: "", value: "" }, layout).kinds[lineIndex] ??
+    Array.from({ length: layout.columns }, () => "value")
   );
 }
 
-/** True when the row's label or value does not fit in full. */
+/** True when the row's label or value does not show in full. */
 export function isTruncated(
   row: BoardRow | undefined,
   layout: BoardLayout,
 ): boolean {
   if (!row) return false;
-  const labelRoom = layout.stacked ? layout.columns : layout.labelWidth;
-  const valueRoom = layout.stacked ? layout.columns : layout.valueWidth;
-  return (
-    toCharacters(row.label).length > labelRoom ||
-    toCharacters(valueText(row, layout)).length > valueRoom ||
-    valueText(row, layout) !== formatValue(row.value, false, layout.locale)
-  );
+  if (valueText(row, layout) !== formatValue(row.value, false, layout.locale)) {
+    return true;
+  }
+  const shown = rowCells(row, layout).lines.flat().join("");
+  const full = boardText(row.label + valueText(row, layout), layout);
+  return shown.includes(ELLIPSIS) && !full.includes(ELLIPSIS);
 }
