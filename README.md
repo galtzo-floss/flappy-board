@@ -10,6 +10,8 @@ variants, every theme in light and dark, reduced motion, and no JavaScript.
 
 > Pre-release. The API may change before 1.0.
 
+[Animated SVG export](#animated-svg) is also available for READMEs and image embeds.
+
 ## Install
 
 ```sh
@@ -17,6 +19,49 @@ npm install flappy-board
 ```
 
 Svelte 5 is a peer dependency.
+
+## Animated SVG
+
+![Flight 17 status board cycling through On time, Boarding, and Departed](docs/images/animated-board.svg)
+
+Generate a standalone image from Node.js and commit it alongside your README:
+
+```js
+import { writeFile } from "node:fs/promises";
+import { generateSvg } from "flappy-board/svg";
+
+await writeFile(
+  "flight-board.svg",
+  generateSvg({
+    label: "Flight 17",
+    phrases: ["On time", "Boarding", "Departed"],
+  }),
+);
+```
+
+Embed it with alt text that conveys the information in the animation. In HTML,
+use the same description in the `alt` attribute of an `<img>`.
+
+```md
+![Flight 17 status board cycling through On time, Boarding, and Departed](flight-board.svg)
+```
+
+- `label` and `phrases` supply the fixed label and 1–32 phrases in playback
+  order. The label and longest phrase together can occupy up to 64 cells.
+- `interval` (default `3000`), `flipDuration` (default `360`), and `stagger`
+  (default `35`) are whole milliseconds. The interval must exceed the flip
+  duration plus the delays across the phrase cells. Set `interval: 0` to
+  export a static image.
+- `colors` overrides the neutral dark palette with six-digit hex values for
+  `background`, `flap`, `text`, and `seam`.
+
+The SVG loops through its embedded phrases using CSS. With reduced motion or
+without animation support, it shows the first phrase. It uses a fixed,
+single-row, uppercase cell layout and scales as an image. Wrapping,
+right-to-left layout, live data, and playback controls are available through
+the Svelte component.
+
+To regenerate this README's example, run `npm run build` then `npm run readme:svg`.
 
 ## Use
 
