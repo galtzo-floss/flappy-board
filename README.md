@@ -244,6 +244,77 @@ Buttons and focus:
 Cells also carry `flappy-label`, `flappy-spacer`, or `flappy-value` classes
 for selectors the properties do not cover.
 
+## Without Svelte: `<flappy-board>`
+
+For static pages such as YARD output, the package ships a custom element
+with Svelte and the styles bundled in. No build step needed:
+
+```html
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/flappy-board/dist/themes/neutral.css"
+/>
+<script
+  type="module"
+  src="https://cdn.jsdelivr.net/npm/flappy-board/dist/standalone/flappy-board.js"
+></script>
+
+<flappy-board
+  class="flappy-theme-neutral"
+  label="Gem downloads"
+  rows-per-page="5"
+>
+  <!-- Shown until the element loads, and without JavaScript. -->
+  <ul>
+    <li><a href="https://github.com/rdp/os">os: 493.5M</a></li>
+  </ul>
+  <script type="application/json">
+    {
+      "groups": [
+        {
+          "id": "top",
+          "label": "Top 24",
+          "rows": [
+            {
+              "label": "os",
+              "value": "493.5M",
+              "href": "https://github.com/rdp/os"
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "label": "Top 10 New",
+          "rows": [{ "label": "turbo_tests2", "value": "361.5K" }]
+        }
+      ]
+    }
+  </script>
+</flappy-board>
+```
+
+With a bundler, `import "flappy-board/standalone"` does the same.
+
+- **Data:** a `<script type="application/json">` child holding an array of
+  rows or `{ "rows": [...] }` / `{ "groups": [...] }`, or a `rows` /
+  `groups` attribute holding JSON, or the `rows` / `groups` properties.
+  Properties win over attributes, which win over the JSON child.
+- **Attributes:** the props, in kebab case: `group`, `interval`,
+  `variant`, `rows-per-page`, `layout`, `label-width`, `value-width`,
+  `value-align`, `locale`, `label`, `controls`, `paused`.
+  `controls="false"` turns a boolean off. Changes apply live.
+- **Events:** `advance`, `groupchange`, and `pausechange`, as bubbling
+  `CustomEvent`s with the same `detail` as the Svelte callbacks.
+- **Methods:** `next()`, `previousPage()`, `pause()`, `resume()`, and
+  `selectGroup(id)`. Read `group` and `paused` as properties.
+- **Styling:** the board renders in shadow DOM, so page styles do not leak
+  in. Themes still work: put the theme class on `<flappy-board>`, or set
+  `--flappy-*` properties on it or any ancestor.
+- **Tag name:** to use another name, import `define` from
+  `flappy-board/standalone` and call `define("my-board")`.
+- **Size:** about 72 KB minified, 26 KB gzipped, because it includes the
+  Svelte runtime. CI fails the build past 30 KB gzipped.
+
 ## Headless use
 
 `BoardController` holds the rotation state with no DOM or Svelte dependency:
