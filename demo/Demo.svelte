@@ -2,7 +2,7 @@
   import { FlappyBoard } from "../src/lib/index.js";
   import { groups, oauth2Stats } from "./data.js";
 
-  // ?static stops rotation everywhere, for screenshot tests.
+  // ?static stops rotation in the interactive boards, for screenshot tests.
   const still =
     typeof location !== "undefined" &&
     new URLSearchParams(location.search).has("static");
@@ -34,7 +34,8 @@
     A themeable split-flap board for Svelte 5, with a
     <code>&lt;flappy-board&gt;</code> custom element for everything else.
     <a href="https://github.com/galtzo-floss/flappy-board">GitHub</a> ·
-    <a href="https://www.npmjs.com/package/flappy-board">npm</a>
+    <a href="https://www.npmjs.com/package/flappy-board">npm</a> ·
+    <a href="#animated-svg">Animated SVG demo</a>
   </p>
   <fieldset class="scheme">
     <legend>Page color scheme</legend>
