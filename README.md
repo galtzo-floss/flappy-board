@@ -5,6 +5,9 @@ A themeable split-flap board for Svelte 5. It rotates through rows of
 
 ![A split-flap board mid-flip, listing Peter Boling's top gems by downloads](docs/images/hero.png)
 
+**[Live demo](https://galtzo-floss.github.io/flappy-board/)**: both
+variants, every theme in light and dark, reduced motion, and no JavaScript.
+
 > Pre-release. The API may change before 1.0.
 
 ## Install
@@ -68,6 +71,8 @@ Pass `rows` instead of `groups` for a single set.
   `"inline"` (compact). See [Fitting](#fitting).
 - `labelWidth`, `valueWidth`: fixed widths in cells. Default to the longest text.
 - `valueAlign`: `"end"` (default) or `"start"`.
+- `reducedMotion`: `true` or `false` forces reduced motion on or off. By
+  default the board follows `prefers-reduced-motion`.
 - `locale`: locale for numeric values. Default `"en-US"`, so server and
   client render the same text.
 - `controls`: show group, pause, and next buttons. Default `true` for full.
@@ -267,7 +272,20 @@ npm test        # Vitest
 npm run check   # svelte-check
 npm run lint    # Prettier + ESLint
 npm run build   # dist/ via svelte-package, then publint
+npm run demo    # demo site at http://localhost:5173
+npm run test:visual   # Playwright screenshots of the built demo
 ```
+
+Visual tests screenshot each demo section at 1280px and 375px wide, in
+light and dark. Baselines live in `tests/__screenshots__/`. After an
+intended visual change, update them and review the diff:
+
+```sh
+npx playwright install chromium   # once
+npm run test:visual -- --update-snapshots
+```
+
+The demo deploys to GitHub Pages on every push to `main`.
 
 ## README images
 

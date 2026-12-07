@@ -3,3 +3,7 @@ node_modules
 package-lock.json
 CHANGELOG.md
 .svelte-kit
+demo-dist
+test-results
+playwright-report
+tests/__screenshots__

@@ -8,6 +8,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Demo site (`demo/`, deployed to GitHub Pages) with both variants, every
+  theme in light and dark, reduced motion, and a server-rendered no-JS
+  board. Playwright screenshot tests run against it at desktop and mobile
+  widths in CI.
+- `reducedMotion` prop to force reduced motion on or off.
+
 - Accessibility: rows render as a list. Buttons render only after JavaScript
   loads. Viewer-initiated changes are announced politely. Buttons carry
   `aria-controls`. Touch no longer pauses the board.
