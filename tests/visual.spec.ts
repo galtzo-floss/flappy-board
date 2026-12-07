@@ -49,3 +49,24 @@ test("keyboard focus is visible on controls", async ({ page }) => {
   );
   expect(outline).toBe("solid");
 });
+
+test.describe("SVG image", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the demo serves the animated SVG without JavaScript", async ({
+    page,
+  }) => {
+    await page.goto("./#animated-svg");
+    const section = page.getByRole("region", { name: "Animated SVG" });
+    const image = section.getByRole("img", { name: /Flight 17 status board/ });
+    await expect(image).toBeVisible();
+    const src = await image.evaluate(async (element: HTMLImageElement) => {
+      await element.decode();
+      return element.currentSrc;
+    });
+    const response = await page.request.get(src);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toContain("image/svg+xml");
+    expect(await response.text()).toContain("@keyframes");
+  });
+});

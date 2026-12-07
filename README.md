@@ -6,7 +6,7 @@ A themeable split-flap board for Svelte 5. It rotates through rows of
 ![A split-flap board mid-flip, listing Peter Boling's top gems by downloads](docs/images/hero.png)
 
 **[Live demo](https://galtzo-floss.github.io/flappy-board/)**: both
-variants, every theme in light and dark, reduced motion, and no JavaScript.
+variants, every theme in light and dark, reduced motion, animated SVG, and no JavaScript.
 
 > Pre-release. The API may change before 1.0.
 

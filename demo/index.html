@@ -55,6 +55,11 @@
         gap: 2.5rem;
         padding-top: 0;
       }
+      #animated-svg img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
       h1,
       h2 {
         margin: 0 0 0.25rem;
@@ -86,6 +91,24 @@
         </p>
         <div class="flappy-theme-neutral"><!--flappy-no-js--></div>
       </div>
+    </section>
+    <section
+      id="animated-svg"
+      class="demo"
+      aria-labelledby="animated-svg-title"
+    >
+      <h2 id="animated-svg-title">Animated SVG</h2>
+      <p>
+        A split-flap board exported as an image. It loops through preset phrases
+        with CSS and shows the first phrase with reduced motion.
+        <a href="https://github.com/galtzo-floss/flappy-board#animated-svg"
+          >Generate your own SVG</a
+        >.
+      </p>
+      <img
+        src="../docs/images/animated-board.svg"
+        alt="Flight 17 status board cycling through On time, Boarding, and Departed"
+      />
     </section>
     <script type="module" src="./main.ts"></script>
   </body>
