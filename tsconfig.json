@@ -18,6 +18,9 @@
     "src/**/*.svelte",
     "*.ts",
     "*.js",
-    "scripts/**/*.ts"
+    "scripts/**/*.ts",
+    "demo/**/*.ts",
+    "demo/**/*.svelte",
+    "tests/**/*.ts"
   ]
 }

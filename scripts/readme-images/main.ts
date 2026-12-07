@@ -2,7 +2,7 @@ import { mount, type ComponentProps } from "svelte";
 import { FlappyBoard } from "../../src/lib/index.js";
 import "../../src/lib/themes/neon.css";
 import "../../src/lib/themes/neutral.css";
-import { groups, oauth2Stats } from "./data.js";
+import { groups, oauth2Stats } from "../../demo/data.js";
 
 type Props = ComponentProps<typeof FlappyBoard>;
 type Shot = { scheme: "light" | "dark"; width: number; props: Props };

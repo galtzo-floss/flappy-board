@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>flappy-board demo</title>
+    <meta
+      name="description"
+      content="A themeable split-flap board for Svelte 5 and plain HTML."
+    />
+    <style>
+      :root,
+      [data-color-scheme="light"] {
+        --page-bg: #f6f5f1;
+        --page-fg: #1d1e22;
+        --page-link: #2458c6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page-bg: #121316;
+          --page-fg: #eeeeec;
+          --page-link: #8db3ff;
+        }
+      }
+      [data-color-scheme="dark"] {
+        --page-bg: #121316;
+        --page-fg: #eeeeec;
+        --page-link: #8db3ff;
+      }
+      body {
+        margin: 0;
+        background: var(--page-bg);
+        color: var(--page-fg);
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      /* Screenshot tests pin fonts that exist on the CI runner. */
+      .test-fonts body {
+        font-family: "DejaVu Sans", sans-serif;
+      }
+      .test-fonts {
+        --flappy-font: "DejaVu Sans Mono", monospace;
+      }
+      a {
+        color: var(--page-link);
+      }
+      .demo {
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: 1.5rem;
+      }
+      main.demo,
+      #no-js {
+        display: grid;
+        gap: 2.5rem;
+        padding-top: 0;
+      }
+      h1,
+      h2 {
+        margin: 0 0 0.25rem;
+      }
+      h3 {
+        margin: 0 0 0.75rem;
+        font-size: 0.95rem;
+      }
+      p {
+        margin: 0 0 1rem;
+        max-width: 46rem;
+      }
+    </style>
+    <script>
+      if (new URLSearchParams(location.search).has("static")) {
+        document.documentElement.classList.add("test-fonts");
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <section id="no-js" class="demo" aria-labelledby="nojs-title">
+      <div>
+        <h2 id="nojs-title">No JavaScript</h2>
+        <p>
+          Rendered on the server at build time and never hydrated. This is what
+          a visitor sees before or without JavaScript: plain linked rows, no
+          buttons.
+        </p>
+        <div class="flappy-theme-neutral"><!--flappy-no-js--></div>
+      </div>
+    </section>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

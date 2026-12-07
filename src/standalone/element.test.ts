@@ -145,4 +145,16 @@ describe("<flappy-board>", () => {
     flushSync();
     expect(el.shadowRoot!.querySelector("section")).toBeNull();
   });
+
+  it("forces reduced motion from the attribute", () => {
+    const el = board(
+      `<flappy-board reduced-motion interval="1000" variant="compact" rows='${JSON.stringify(rows)}'></flappy-board>`,
+    );
+    expect(el.shadowRoot!.querySelector("section")?.classList).toContain(
+      "flappy-reduced-motion",
+    );
+    vi.advanceTimersByTime(5000);
+    flushSync();
+    expect(shown(el)).toEqual(["os: 493.5M"]);
+  });
 });

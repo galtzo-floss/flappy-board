@@ -1,4 +1,4 @@
-import type { BoardGroup, BoardRow } from "../../src/lib/index.js";
+import type { BoardGroup, BoardRow } from "../src/lib/index.js";
 
 // Lifetime downloads for projects Peter Boling authors or maintains, as listed
 // on https://github.com/pboling/pboling (scraped 2026-12). Rounded at source.

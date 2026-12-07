@@ -40,6 +40,11 @@
     valueAlign?: "start" | "end";
     /** Locale for numeric values. Default `en-US`, so server and client render the same text. */
     locale?: string;
+    /**
+     * Force reduced motion on (`true`) or off (`false`). By default the board
+     * follows the viewer's `prefers-reduced-motion` setting.
+     */
+    reducedMotion?: boolean;
     /** Paused by the user. Bindable. */
     paused?: boolean;
     /** Show pause, next, and group buttons. Defaults to true for `full`. */
@@ -64,6 +69,7 @@
     valueWidth,
     valueAlign = "end",
     locale = DEFAULT_LOCALE,
+    reducedMotion,
     paused = $bindable(false),
     controls,
     label = "Board",
@@ -171,12 +177,20 @@
     maxColumns = width > 0 ? columnsForWidth(width, metrics) : null;
   }
 
+  // The viewer's setting, tracked after mount. Starts off on the server.
+  let prefersReducedMotion = $state(false);
+  const motionReduced = $derived(reducedMotion ?? prefersReducedMotion);
+
+  $effect(() => {
+    if (motionReduced) controller.pause("reduced-motion");
+    else controller.resume("reduced-motion");
+  });
+
   onMount(() => {
     mounted = true;
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const syncMotion = () => {
-      if (motion?.matches) controller.pause("reduced-motion");
-      else controller.resume("reduced-motion");
+      prefersReducedMotion = motion?.matches ?? false;
     };
     syncMotion();
     motion?.addEventListener?.("change", syncMotion);
@@ -294,6 +308,8 @@
   bind:this={root}
   class="flappy-board flappy-{variant} {className}"
   class:flappy-stacked={layout.stacked}
+  class:flappy-reduced-motion={reducedMotion === true}
+  class:flappy-full-motion={reducedMotion === false}
   style:--flappy-columns={layout.columns}
   aria-label={label}
   data-paused={boardState.paused || undefined}
@@ -618,8 +634,12 @@
     white-space: nowrap;
   }
 
+  .flappy-reduced-motion .flappy-leaf {
+    display: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .flappy-leaf {
+    .flappy-board:not(.flappy-full-motion) .flappy-leaf {
       display: none;
     }
   }

@@ -315,4 +315,36 @@ describe("FlappyBoard", () => {
       }
     });
   });
+
+  it("forces reduced motion with the prop", async () => {
+    const { container, getByRole } = render(FlappyBoard, {
+      props: { groups, rowsPerPage: 2, interval: 1000, reducedMotion: true },
+    });
+    expect(container.querySelector("section")?.classList).toContain(
+      "flappy-reduced-motion",
+    );
+    vi.advanceTimersByTime(5000);
+    flushSync();
+    expect(srText(container)).toEqual(["oauth2: 100", "os: 90"]);
+    await fireEvent.click(getByRole("button", { name: "Next" }));
+    expect(srText(container)).toEqual(["resque: 80"]);
+  });
+
+  it("can force motion on despite the viewer setting", () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    try {
+      const { container } = render(FlappyBoard, {
+        props: { groups, rowsPerPage: 2, interval: 1000, reducedMotion: false },
+      });
+      vi.advanceTimersByTime(1000);
+      flushSync();
+      expect(srText(container)).toEqual(["resque: 80"]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

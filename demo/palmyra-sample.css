@@ -1,0 +1,24 @@
+/*
+ * Stand-in values for the design tokens the palmyra theme reads. Palmyra's
+ * real tokens live in its own repository; these only make the demo render.
+ */
+.palmyra-sample {
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius-md: 0.5rem;
+  --site-page-surface: #fbf8f7;
+  --site-page-surface-muted: #efe9e7;
+  --site-page-border: #d9d0cd;
+  --site-accent-border: #e7b9c2;
+  --site-text-strong: #241d1f;
+  background: var(--site-page-surface);
+  color: var(--site-text-strong);
+  container-type: inline-size;
+}
+
+.palmyra-sample.dark {
+  --site-page-surface: #241d20;
+  --site-page-surface-muted: #2f272a;
+  --site-page-border: #4a3f43;
+  --site-accent-border: #7d4a56;
+  --site-text-strong: #f6f1f2;
+}

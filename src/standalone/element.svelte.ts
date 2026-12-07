@@ -27,6 +27,7 @@ const ATTRIBUTES = {
   label: ["label", text],
   controls: ["controls", boolean],
   paused: ["paused", boolean],
+  "reduced-motion": ["reducedMotion", boolean],
 } as const satisfies Record<
   string,
   readonly [keyof Props, (value: string | null) => unknown]
