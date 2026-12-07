@@ -1,7 +1,7 @@
 {
   "name": "flappy-board",
-  "version": "0.2.0",
-  "description": "A themeable split-flap board for Svelte 5.",
+  "version": "0.3.0",
+  "description": "A themeable split-flap board for Svelte 5 and animated SVG images.",
   "license": "MIT",
   "author": "Peter Boling",
   "repository": {
@@ -30,7 +30,11 @@
       "default": "./dist/index.js"
     },
     "./themes/*.css": "./dist/themes/*.css",
-    "./standalone": "./dist/standalone/flappy-board.js"
+    "./standalone": "./dist/standalone/flappy-board.js",
+    "./svg": {
+      "types": "./dist/svg.d.ts",
+      "default": "./dist/svg.js"
+    }
   },
   "files": [
     "dist",
@@ -47,7 +51,8 @@
     "readme:images": "node scripts/readme-images.mjs",
     "demo": "vite -c vite.demo.config.ts",
     "demo:build": "vite build -c vite.demo.config.ts",
-    "test:visual": "playwright test"
+    "test:visual": "playwright test",
+    "readme:svg": "node scripts/readme-svg.mjs"
   },
   "peerDependencies": {
     "svelte": "^5.0.0"

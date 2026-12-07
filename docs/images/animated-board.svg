@@ -1,0 +1,405 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="546" height="58" viewBox="0 0 546 58" role="img" aria-labelledby="flappy-title">
+<title id="flappy-title">Flight 17: On time</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+.flappy-0-1{animation:flappy-0-1 9000ms step-end infinite}
+.flappy-0-1-top{animation:flappy-0-1-top 9000ms ease-in infinite}
+.flappy-0-1-bottom{animation:flappy-0-1-bottom 9000ms ease-out infinite}
+@keyframes flappy-0-1{0%,59.94444444444444%{opacity:0}26.611111111111114%{opacity:1}}
+@keyframes flappy-0-1-top{0%,26.611111111111114%{transform:scaleY(1)}28.61111111111111%,100%{transform:scaleY(0)}}
+@keyframes flappy-0-1-bottom{0%,28.61111111111111%{transform:scaleY(0)}30.61111111111111%,100%{transform:scaleY(1)}}
+.flappy-0-2{animation:flappy-0-2 9000ms step-end infinite}
+.flappy-0-2-top{animation:flappy-0-2-top 9000ms ease-in infinite}
+.flappy-0-2-bottom{animation:flappy-0-2-bottom 9000ms ease-out infinite}
+@keyframes flappy-0-2{0%,93.27777777777779%{opacity:0}59.94444444444444%{opacity:1}}
+@keyframes flappy-0-2-top{0%,59.94444444444444%{transform:scaleY(1)}61.94444444444444%,100%{transform:scaleY(0)}}
+@keyframes flappy-0-2-bottom{0%,61.94444444444444%{transform:scaleY(0)}63.94444444444445%,100%{transform:scaleY(1)}}
+.flappy-0-3{animation:flappy-0-3 9000ms step-end infinite}
+.flappy-0-3-top{animation:flappy-0-3-top 9000ms ease-in infinite}
+.flappy-0-3-bottom{animation:flappy-0-3-bottom 9000ms ease-out infinite}
+@keyframes flappy-0-3{0%,100%{opacity:0}93.27777777777779%{opacity:1}}
+@keyframes flappy-0-3-top{0%,93.27777777777779%{transform:scaleY(1)}95.27777777777777%,100%{transform:scaleY(0)}}
+@keyframes flappy-0-3-bottom{0%,95.27777777777777%{transform:scaleY(0)}97.27777777777777%,100%{transform:scaleY(1)}}
+.flappy-1-1{animation:flappy-1-1 9000ms step-end infinite}
+.flappy-1-1-top{animation:flappy-1-1-top 9000ms ease-in infinite}
+.flappy-1-1-bottom{animation:flappy-1-1-bottom 9000ms ease-out infinite}
+@keyframes flappy-1-1{0%,60.333333333333336%{opacity:0}27%{opacity:1}}
+@keyframes flappy-1-1-top{0%,27%{transform:scaleY(1)}28.999999999999996%,100%{transform:scaleY(0)}}
+@keyframes flappy-1-1-bottom{0%,28.999999999999996%{transform:scaleY(0)}31%,100%{transform:scaleY(1)}}
+.flappy-1-2{animation:flappy-1-2 9000ms step-end infinite}
+.flappy-1-2-top{animation:flappy-1-2-top 9000ms ease-in infinite}
+.flappy-1-2-bottom{animation:flappy-1-2-bottom 9000ms ease-out infinite}
+@keyframes flappy-1-2{0%,93.66666666666667%{opacity:0}60.333333333333336%{opacity:1}}
+@keyframes flappy-1-2-top{0%,60.333333333333336%{transform:scaleY(1)}62.33333333333333%,100%{transform:scaleY(0)}}
+@keyframes flappy-1-2-bottom{0%,62.33333333333333%{transform:scaleY(0)}64.33333333333333%,100%{transform:scaleY(1)}}
+.flappy-1-3{animation:flappy-1-3 9000ms step-end infinite}
+.flappy-1-3-top{animation:flappy-1-3-top 9000ms ease-in infinite}
+.flappy-1-3-bottom{animation:flappy-1-3-bottom 9000ms ease-out infinite}
+@keyframes flappy-1-3{0%,100%{opacity:0}93.66666666666667%{opacity:1}}
+@keyframes flappy-1-3-top{0%,93.66666666666667%{transform:scaleY(1)}95.66666666666667%,100%{transform:scaleY(0)}}
+@keyframes flappy-1-3-bottom{0%,95.66666666666667%{transform:scaleY(0)}97.66666666666667%,100%{transform:scaleY(1)}}
+.flappy-2-1{animation:flappy-2-1 9000ms step-end infinite}
+.flappy-2-1-top{animation:flappy-2-1-top 9000ms ease-in infinite}
+.flappy-2-1-bottom{animation:flappy-2-1-bottom 9000ms ease-out infinite}
+@keyframes flappy-2-1{0%,60.72222222222222%{opacity:0}27.38888888888889%{opacity:1}}
+@keyframes flappy-2-1-top{0%,27.38888888888889%{transform:scaleY(1)}29.388888888888886%,100%{transform:scaleY(0)}}
+@keyframes flappy-2-1-bottom{0%,29.388888888888886%{transform:scaleY(0)}31.38888888888889%,100%{transform:scaleY(1)}}
+.flappy-2-2{animation:flappy-2-2 9000ms step-end infinite}
+.flappy-2-2-top{animation:flappy-2-2-top 9000ms ease-in infinite}
+.flappy-2-2-bottom{animation:flappy-2-2-bottom 9000ms ease-out infinite}
+@keyframes flappy-2-2{0%,94.05555555555556%{opacity:0}60.72222222222222%{opacity:1}}
+@keyframes flappy-2-2-top{0%,60.72222222222222%{transform:scaleY(1)}62.72222222222222%,100%{transform:scaleY(0)}}
+@keyframes flappy-2-2-bottom{0%,62.72222222222222%{transform:scaleY(0)}64.72222222222223%,100%{transform:scaleY(1)}}
+.flappy-2-3{animation:flappy-2-3 9000ms step-end infinite}
+.flappy-2-3-top{animation:flappy-2-3-top 9000ms ease-in infinite}
+.flappy-2-3-bottom{animation:flappy-2-3-bottom 9000ms ease-out infinite}
+@keyframes flappy-2-3{0%,100%{opacity:0}94.05555555555556%{opacity:1}}
+@keyframes flappy-2-3-top{0%,94.05555555555556%{transform:scaleY(1)}96.05555555555556%,100%{transform:scaleY(0)}}
+@keyframes flappy-2-3-bottom{0%,96.05555555555556%{transform:scaleY(0)}98.05555555555556%,100%{transform:scaleY(1)}}
+.flappy-3-1{animation:flappy-3-1 9000ms step-end infinite}
+.flappy-3-1-top{animation:flappy-3-1-top 9000ms ease-in infinite}
+.flappy-3-1-bottom{animation:flappy-3-1-bottom 9000ms ease-out infinite}
+@keyframes flappy-3-1{0%,61.111111111111114%{opacity:0}27.77777777777778%{opacity:1}}
+@keyframes flappy-3-1-top{0%,27.77777777777778%{transform:scaleY(1)}29.777777777777775%,100%{transform:scaleY(0)}}
+@keyframes flappy-3-1-bottom{0%,29.777777777777775%{transform:scaleY(0)}31.77777777777778%,100%{transform:scaleY(1)}}
+.flappy-3-2{animation:flappy-3-2 9000ms step-end infinite}
+.flappy-3-2-top{animation:flappy-3-2-top 9000ms ease-in infinite}
+.flappy-3-2-bottom{animation:flappy-3-2-bottom 9000ms ease-out infinite}
+@keyframes flappy-3-2{0%,94.44444444444444%{opacity:0}61.111111111111114%{opacity:1}}
+@keyframes flappy-3-2-top{0%,61.111111111111114%{transform:scaleY(1)}63.11111111111111%,100%{transform:scaleY(0)}}
+@keyframes flappy-3-2-bottom{0%,63.11111111111111%{transform:scaleY(0)}65.11111111111111%,100%{transform:scaleY(1)}}
+.flappy-3-3{animation:flappy-3-3 9000ms step-end infinite}
+.flappy-3-3-top{animation:flappy-3-3-top 9000ms ease-in infinite}
+.flappy-3-3-bottom{animation:flappy-3-3-bottom 9000ms ease-out infinite}
+@keyframes flappy-3-3{0%,100%{opacity:0}94.44444444444444%{opacity:1}}
+@keyframes flappy-3-3-top{0%,94.44444444444444%{transform:scaleY(1)}96.44444444444444%,100%{transform:scaleY(0)}}
+@keyframes flappy-3-3-bottom{0%,96.44444444444444%{transform:scaleY(0)}98.44444444444444%,100%{transform:scaleY(1)}}
+.flappy-4-1{animation:flappy-4-1 9000ms step-end infinite}
+.flappy-4-1-top{animation:flappy-4-1-top 9000ms ease-in infinite}
+.flappy-4-1-bottom{animation:flappy-4-1-bottom 9000ms ease-out infinite}
+@keyframes flappy-4-1{0%,61.5%{opacity:0}28.166666666666668%{opacity:1}}
+@keyframes flappy-4-1-top{0%,28.166666666666668%{transform:scaleY(1)}30.166666666666668%,100%{transform:scaleY(0)}}
+@keyframes flappy-4-1-bottom{0%,30.166666666666668%{transform:scaleY(0)}32.166666666666664%,100%{transform:scaleY(1)}}
+.flappy-4-2{animation:flappy-4-2 9000ms step-end infinite}
+.flappy-4-2-top{animation:flappy-4-2-top 9000ms ease-in infinite}
+.flappy-4-2-bottom{animation:flappy-4-2-bottom 9000ms ease-out infinite}
+@keyframes flappy-4-2{0%,94.83333333333334%{opacity:0}61.5%{opacity:1}}
+@keyframes flappy-4-2-top{0%,61.5%{transform:scaleY(1)}63.5%,100%{transform:scaleY(0)}}
+@keyframes flappy-4-2-bottom{0%,63.5%{transform:scaleY(0)}65.5%,100%{transform:scaleY(1)}}
+.flappy-4-3{animation:flappy-4-3 9000ms step-end infinite}
+.flappy-4-3-top{animation:flappy-4-3-top 9000ms ease-in infinite}
+.flappy-4-3-bottom{animation:flappy-4-3-bottom 9000ms ease-out infinite}
+@keyframes flappy-4-3{0%,100%{opacity:0}94.83333333333334%{opacity:1}}
+@keyframes flappy-4-3-top{0%,94.83333333333334%{transform:scaleY(1)}96.83333333333334%,100%{transform:scaleY(0)}}
+@keyframes flappy-4-3-bottom{0%,96.83333333333334%{transform:scaleY(0)}98.83333333333333%,100%{transform:scaleY(1)}}
+.flappy-5-1{animation:flappy-5-1 9000ms step-end infinite}
+.flappy-5-1-top{animation:flappy-5-1-top 9000ms ease-in infinite}
+.flappy-5-1-bottom{animation:flappy-5-1-bottom 9000ms ease-out infinite}
+@keyframes flappy-5-1{0%,61.88888888888889%{opacity:0}28.555555555555557%{opacity:1}}
+@keyframes flappy-5-1-top{0%,28.555555555555557%{transform:scaleY(1)}30.555555555555557%,100%{transform:scaleY(0)}}
+@keyframes flappy-5-1-bottom{0%,30.555555555555557%{transform:scaleY(0)}32.55555555555556%,100%{transform:scaleY(1)}}
+.flappy-5-2{animation:flappy-5-2 9000ms step-end infinite}
+.flappy-5-2-top{animation:flappy-5-2-top 9000ms ease-in infinite}
+.flappy-5-2-bottom{animation:flappy-5-2-bottom 9000ms ease-out infinite}
+@keyframes flappy-5-2{0%,95.22222222222221%{opacity:0}61.88888888888889%{opacity:1}}
+@keyframes flappy-5-2-top{0%,61.88888888888889%{transform:scaleY(1)}63.888888888888886%,100%{transform:scaleY(0)}}
+@keyframes flappy-5-2-bottom{0%,63.888888888888886%{transform:scaleY(0)}65.88888888888889%,100%{transform:scaleY(1)}}
+.flappy-5-3{animation:flappy-5-3 9000ms step-end infinite}
+.flappy-5-3-top{animation:flappy-5-3-top 9000ms ease-in infinite}
+.flappy-5-3-bottom{animation:flappy-5-3-bottom 9000ms ease-out infinite}
+@keyframes flappy-5-3{0%,100%{opacity:0}95.22222222222221%{opacity:1}}
+@keyframes flappy-5-3-top{0%,95.22222222222221%{transform:scaleY(1)}97.22222222222221%,100%{transform:scaleY(0)}}
+@keyframes flappy-5-3-bottom{0%,97.22222222222221%{transform:scaleY(0)}99.22222222222223%,100%{transform:scaleY(1)}}
+.flappy-6-1{animation:flappy-6-1 9000ms step-end infinite}
+.flappy-6-1-top{animation:flappy-6-1-top 9000ms ease-in infinite}
+.flappy-6-1-bottom{animation:flappy-6-1-bottom 9000ms ease-out infinite}
+@keyframes flappy-6-1{0%,62.27777777777778%{opacity:0}28.944444444444446%{opacity:1}}
+@keyframes flappy-6-1-top{0%,28.944444444444446%{transform:scaleY(1)}30.944444444444446%,100%{transform:scaleY(0)}}
+@keyframes flappy-6-1-bottom{0%,30.944444444444446%{transform:scaleY(0)}32.94444444444444%,100%{transform:scaleY(1)}}
+.flappy-6-2{animation:flappy-6-2 9000ms step-end infinite}
+.flappy-6-2-top{animation:flappy-6-2-top 9000ms ease-in infinite}
+.flappy-6-2-bottom{animation:flappy-6-2-bottom 9000ms ease-out infinite}
+@keyframes flappy-6-2{0%,100%{opacity:0}62.27777777777778%{opacity:1}}
+@keyframes flappy-6-2-top{0%,62.27777777777778%{transform:scaleY(1)}64.27777777777777%,100%{transform:scaleY(0)}}
+@keyframes flappy-6-2-bottom{0%,64.27777777777777%{transform:scaleY(0)}66.27777777777779%,100%{transform:scaleY(1)}}
+.flappy-7-1{animation:flappy-7-1 9000ms step-end infinite}
+.flappy-7-1-top{animation:flappy-7-1-top 9000ms ease-in infinite}
+.flappy-7-1-bottom{animation:flappy-7-1-bottom 9000ms ease-out infinite}
+@keyframes flappy-7-1{0%,62.66666666666667%{opacity:0}29.333333333333332%{opacity:1}}
+@keyframes flappy-7-1-top{0%,29.333333333333332%{transform:scaleY(1)}31.333333333333336%,100%{transform:scaleY(0)}}
+@keyframes flappy-7-1-bottom{0%,31.333333333333336%{transform:scaleY(0)}33.33333333333333%,100%{transform:scaleY(1)}}
+.flappy-7-2{animation:flappy-7-2 9000ms step-end infinite}
+.flappy-7-2-top{animation:flappy-7-2-top 9000ms ease-in infinite}
+.flappy-7-2-bottom{animation:flappy-7-2-bottom 9000ms ease-out infinite}
+@keyframes flappy-7-2{0%,96%{opacity:0}62.66666666666667%{opacity:1}}
+@keyframes flappy-7-2-top{0%,62.66666666666667%{transform:scaleY(1)}64.66666666666666%,100%{transform:scaleY(0)}}
+@keyframes flappy-7-2-bottom{0%,64.66666666666666%{transform:scaleY(0)}66.66666666666666%,100%{transform:scaleY(1)}}
+.flappy-7-3{animation:flappy-7-3 9000ms step-end infinite}
+.flappy-7-3-top{animation:flappy-7-3-top 9000ms ease-in infinite}
+.flappy-7-3-bottom{animation:flappy-7-3-bottom 9000ms ease-out infinite}
+@keyframes flappy-7-3{0%,100%{opacity:0}96%{opacity:1}}
+@keyframes flappy-7-3-top{0%,96%{transform:scaleY(1)}98%,100%{transform:scaleY(0)}}
+@keyframes flappy-7-3-bottom{0%,98%{transform:scaleY(0)}100%,100%{transform:scaleY(1)}}
+}
+</style>
+<defs>
+<clipPath id="flappy-cell"><rect width="28" height="42" rx="3"/></clipPath>
+<clipPath id="flappy-top"><rect width="28" height="21"/></clipPath>
+<clipPath id="flappy-bottom"><rect y="21" width="28" height="21"/></clipPath>
+<path id="flappy-seam" d="M0 21h28" stroke="#16171a"/>
+<g id="flappy-glyph-0" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">F</text>
+</g>
+<g id="flappy-glyph-1" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">L</text>
+</g>
+<g id="flappy-glyph-2" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">I</text>
+</g>
+<g id="flappy-glyph-3" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">G</text>
+</g>
+<g id="flappy-glyph-4" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">H</text>
+</g>
+<g id="flappy-glyph-5" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">T</text>
+</g>
+<g id="flappy-glyph-6" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+
+</g>
+<g id="flappy-glyph-7" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">1</text>
+</g>
+<g id="flappy-glyph-8" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">7</text>
+</g>
+<g id="flappy-glyph-9" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">B</text>
+</g>
+<g id="flappy-glyph-10" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">O</text>
+</g>
+<g id="flappy-glyph-11" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">D</text>
+</g>
+<g id="flappy-glyph-12" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">N</text>
+</g>
+<g id="flappy-glyph-13" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">E</text>
+</g>
+<g id="flappy-glyph-14" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">A</text>
+</g>
+<g id="flappy-glyph-15" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">P</text>
+</g>
+<g id="flappy-glyph-16" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">R</text>
+</g>
+<g id="flappy-glyph-17" clip-path="url(#flappy-cell)">
+<rect width="28" height="42" rx="3" fill="#2a2c31"/>
+<text x="14" y="29" text-anchor="middle" fill="#f4f4f2" font-family="monospace" font-size="24" font-weight="700">M</text>
+</g>
+</defs>
+<rect width="546" height="58" rx="7" fill="#1c1d21"/>
+<g aria-hidden="true">
+<g transform="translate(8 8)"><use href="#flappy-glyph-0"/><use href="#flappy-seam"/></g>
+<g transform="translate(39 8)"><use href="#flappy-glyph-1"/><use href="#flappy-seam"/></g>
+<g transform="translate(70 8)"><use href="#flappy-glyph-2"/><use href="#flappy-seam"/></g>
+<g transform="translate(101 8)"><use href="#flappy-glyph-3"/><use href="#flappy-seam"/></g>
+<g transform="translate(132 8)"><use href="#flappy-glyph-4"/><use href="#flappy-seam"/></g>
+<g transform="translate(163 8)"><use href="#flappy-glyph-5"/><use href="#flappy-seam"/></g>
+<g transform="translate(194 8)"><use href="#flappy-glyph-6"/><use href="#flappy-seam"/></g>
+<g transform="translate(225 8)"><use href="#flappy-glyph-7"/><use href="#flappy-seam"/></g>
+<g transform="translate(256 8)"><use href="#flappy-glyph-8"/><use href="#flappy-seam"/></g>
+<g transform="translate(293 8)">
+<use href="#flappy-glyph-10"/>
+<g class="flappy-0-1" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-9"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-10"/></g>
+<g class="flappy-0-1-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-10"/></g></g>
+<g class="flappy-0-1-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-9"/></g></g>
+</g>
+<g class="flappy-0-2" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-11"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-9"/></g>
+<g class="flappy-0-2-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-9"/></g></g>
+<g class="flappy-0-2-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-11"/></g></g>
+</g>
+<g class="flappy-0-3" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-10"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-11"/></g>
+<g class="flappy-0-3-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-11"/></g></g>
+<g class="flappy-0-3-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-10"/></g></g>
+</g>
+<use href="#flappy-seam"/>
+</g>
+<g transform="translate(324 8)">
+<use href="#flappy-glyph-12"/>
+<g class="flappy-1-1" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-10"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-12"/></g>
+<g class="flappy-1-1-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-12"/></g></g>
+<g class="flappy-1-1-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-10"/></g></g>
+</g>
+<g class="flappy-1-2" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-13"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-10"/></g>
+<g class="flappy-1-2-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-10"/></g></g>
+<g class="flappy-1-2-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-13"/></g></g>
+</g>
+<g class="flappy-1-3" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-12"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-13"/></g>
+<g class="flappy-1-3-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-13"/></g></g>
+<g class="flappy-1-3-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-12"/></g></g>
+</g>
+<use href="#flappy-seam"/>
+</g>
+<g transform="translate(355 8)">
+<use href="#flappy-glyph-6"/>
+<g class="flappy-2-1" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-14"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-6"/></g>
+<g class="flappy-2-1-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-6"/></g></g>
+<g class="flappy-2-1-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-14"/></g></g>
+</g>
+<g class="flappy-2-2" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-15"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-14"/></g>
+<g class="flappy-2-2-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-14"/></g></g>
+<g class="flappy-2-2-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-15"/></g></g>
+</g>
+<g class="flappy-2-3" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-6"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-15"/></g>
+<g class="flappy-2-3-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-15"/></g></g>
+<g class="flappy-2-3-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-6"/></g></g>
+</g>
+<use href="#flappy-seam"/>
+</g>
+<g transform="translate(386 8)">
+<use href="#flappy-glyph-5"/>
+<g class="flappy-3-1" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-16"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-5"/></g>
+<g class="flappy-3-1-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-5"/></g></g>
+<g class="flappy-3-1-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-16"/></g></g>
+</g>
+<g class="flappy-3-2" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-14"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-16"/></g>
+<g class="flappy-3-2-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-16"/></g></g>
+<g class="flappy-3-2-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-14"/></g></g>
+</g>
+<g class="flappy-3-3" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-5"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-14"/></g>
+<g class="flappy-3-3-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-14"/></g></g>
+<g class="flappy-3-3-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-5"/></g></g>
+</g>
+<use href="#flappy-seam"/>
+</g>
+<g transform="translate(417 8)">
+<use href="#flappy-glyph-2"/>
+<g class="flappy-4-1" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-11"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-2"/></g>
+<g class="flappy-4-1-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-2"/></g></g>
+<g class="flappy-4-1-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-11"/></g></g>
+</g>
+<g class="flappy-4-2" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-16"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-11"/></g>
+<g class="flappy-4-2-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-11"/></g></g>
+<g class="flappy-4-2-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-16"/></g></g>
+</g>
+<g class="flappy-4-3" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-2"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-16"/></g>
+<g class="flappy-4-3-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-16"/></g></g>
+<g class="flappy-4-3-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-2"/></g></g>
+</g>
+<use href="#flappy-seam"/>
+</g>
+<g transform="translate(448 8)">
+<use href="#flappy-glyph-17"/>
+<g class="flappy-5-1" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-2"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-17"/></g>
+<g class="flappy-5-1-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-17"/></g></g>
+<g class="flappy-5-1-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-2"/></g></g>
+</g>
+<g class="flappy-5-2" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-5"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-2"/></g>
+<g class="flappy-5-2-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-2"/></g></g>
+<g class="flappy-5-2-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-5"/></g></g>
+</g>
+<g class="flappy-5-3" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-17"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-5"/></g>
+<g class="flappy-5-3-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-5"/></g></g>
+<g class="flappy-5-3-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-17"/></g></g>
+</g>
+<use href="#flappy-seam"/>
+</g>
+<g transform="translate(479 8)">
+<use href="#flappy-glyph-13"/>
+<g class="flappy-6-1" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-12"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-13"/></g>
+<g class="flappy-6-1-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-13"/></g></g>
+<g class="flappy-6-1-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-12"/></g></g>
+</g>
+<g class="flappy-6-2" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-13"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-12"/></g>
+<g class="flappy-6-2-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-12"/></g></g>
+<g class="flappy-6-2-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-13"/></g></g>
+</g>
+<use href="#flappy-seam"/>
+</g>
+<g transform="translate(510 8)">
+<use href="#flappy-glyph-6"/>
+<g class="flappy-7-1" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-3"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-6"/></g>
+<g class="flappy-7-1-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-6"/></g></g>
+<g class="flappy-7-1-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-3"/></g></g>
+</g>
+<g class="flappy-7-2" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-11"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-3"/></g>
+<g class="flappy-7-2-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-3"/></g></g>
+<g class="flappy-7-2-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-11"/></g></g>
+</g>
+<g class="flappy-7-3" opacity="0">
+<g clip-path="url(#flappy-top)"><use href="#flappy-glyph-6"/></g>
+<g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-11"/></g>
+<g class="flappy-7-3-top" transform-origin="0 21px"><g clip-path="url(#flappy-top)"><use href="#flappy-glyph-11"/></g></g>
+<g class="flappy-7-3-bottom" transform-origin="0 21px"><g clip-path="url(#flappy-bottom)"><use href="#flappy-glyph-6"/></g></g>
+</g>
+<use href="#flappy-seam"/>
+</g>
+</g>
+</svg>

@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0]
+
+### Added
+
+- `flappy-board/svg` generates self-contained split-flap SVG images for READMEs
+  and other image embeds. Images loop through supplied phrases with configurable
+  timing and colors, and show the first phrase with reduced motion.
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
@@ -60,6 +68,7 @@ under MIT with the owner's permission.
   `rowLines`, `fitCells`, `columnsForWidth`).
 - Demo site at https://galtzo-floss.github.io/flappy-board/.
 
-[Unreleased]: https://github.com/galtzo-floss/flappy-board/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/galtzo-floss/flappy-board/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/galtzo-floss/flappy-board/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/galtzo-floss/flappy-board/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/galtzo-floss/flappy-board/releases/tag/v0.1.0
