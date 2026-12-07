@@ -3,6 +3,8 @@
 A themeable split-flap board for Svelte 5. It rotates through rows of
 `label` / `value` pairs, with optional switchable groups.
 
+![A split-flap board mid-flip, listing Peter Boling's top gems by downloads](docs/images/hero.png)
+
 > Pre-release. The API may change before 1.0.
 
 ## Install
@@ -25,17 +27,25 @@ Svelte 5 is a peer dependency.
       label: "Top 24",
       rows: [
         {
-          label: "rails",
-          value: "1.2B",
-          href: "https://rubygems.org/gems/rails",
+          label: "os",
+          value: "493.5M",
+          href: "https://github.com/rdp/os",
         },
-        { label: "rack", value: "980M" },
+        {
+          label: "oauth2",
+          value: "290M",
+          href: "https://github.com/ruby-oauth/oauth2",
+        },
+        { label: "oauth", value: "176.2M" },
       ],
     },
     {
       id: "new",
       label: "Top 10 New",
-      rows: [{ label: "kettle-dev", value: "12K" }],
+      rows: [
+        { label: "turbo_tests2", value: "361.5K" },
+        { label: "kettle-rb", value: "144.5K" },
+      ],
     },
   ];
 </script>
@@ -90,11 +100,13 @@ Bind the component (`bind:this={board}`) and call `next()`, `previousPage()`,
 <FlappyBoard
   variant="compact"
   rows={[
-    { label: "downloads", value: 48213977 },
-    { label: "version", value: "2.4.1" },
+    { label: "oauth2 stars", value: 2181 },
+    { label: "oauth2 downloads", value: 290_000_000 },
   ]}
 />
 ```
+
+![Compact board: OAUTH2 STARS 2,181](docs/images/compact.png)
 
 ## Fitting
 
@@ -108,6 +120,9 @@ When the board is too wide for its container, it tries these in order:
 2. The same, with numbers shortened.
 3. `auto` only: the value moves under the label, numbers shortened if needed.
 4. Text is cut with `…`. `inline` cuts the label first, to keep the value.
+
+<img src="docs/images/narrow.png" width="250" alt="At 375px, each value moves under its label">
+<img src="docs/images/compact-narrow.png" width="300" alt="At 300px, the compact board shortens the label to OAUTH2… and the number to 2.2K">
 
 Assistive tech always gets the full label and value. Rows that were cut also
 get a `title` tooltip with the full text.
@@ -128,6 +143,18 @@ import "flappy-board/themes/palmyra.css"; // Palmyra's original look
 ```svelte
 <FlappyBoard class="flappy-theme-neon" {groups} />
 ```
+
+`neutral`, light:
+
+![neutral theme, light](docs/images/theme-neutral-light.png)
+
+`neutral`, dark:
+
+![neutral theme, dark](docs/images/theme-neutral-dark.png)
+
+`neon`:
+
+![neon theme](docs/images/theme-neon.png)
 
 `neutral` follows `prefers-color-scheme`. Set `data-color-scheme="light"` or
 `"dark"` on an ancestor to force a scheme. Its text colors, and `neon`'s,
@@ -224,6 +251,15 @@ npm test        # Vitest
 npm run check   # svelte-check
 npm run lint    # Prettier + ESLint
 npm run build   # dist/ via svelte-package, then publint
+```
+
+## README images
+
+The images in `docs/images/` are screenshots of the real component, made
+from `scripts/readme-images/`. After a visual change, run:
+
+```sh
+npm run readme:images   # needs Chrome or Chromium; set CHROME to its path if needed
 ```
 
 ## Release

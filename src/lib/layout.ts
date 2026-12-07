@@ -75,7 +75,10 @@ export function fitCells(
   if (width <= 0) return [];
   let chars = toCharacters(value);
   if (chars.length > width) {
-    chars = width === 1 ? [ELLIPSIS] : [...chars.slice(0, width - 1), ELLIPSIS];
+    const kept = chars.slice(0, width - 1);
+    // Drop spaces before the ellipsis: "oauth2…", not "oauth2 …".
+    while (kept.at(-1) === " ") kept.pop();
+    chars = [...kept, ELLIPSIS];
   }
   const pad = Array.from({ length: width - chars.length }, () => " ");
   return align === "end" ? [...pad, ...chars] : [...chars, ...pad];

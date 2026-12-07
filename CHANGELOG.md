@@ -22,5 +22,6 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `full` and `compact` variants. Compact uses smaller cells and stays on one
   line.
 - `layout` prop (`auto`, `inline`, `stacked`) and `locale` prop.
+- Truncation drops spaces before the ellipsis (`oauth2…`, not `oauth2 …`).
 - Numbers are grouped (`48,213,977`) and shorten (`48.2M`) before anything is
   cut. Cut rows get a `title` with the full text.

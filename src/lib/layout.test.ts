@@ -14,8 +14,8 @@ import {
 } from "./layout.js";
 
 const rows = [
-  { label: "rails", value: 12345 },
-  { label: "activesupport", value: 9 },
+  { label: "oauth", value: 12345 },
+  { label: "flag_shih_tzu", value: 9 },
 ];
 
 describe("toCharacters", () => {
@@ -36,6 +36,9 @@ describe("fitCells", () => {
     expect(fitCells("abc", 1)).toEqual([ELLIPSIS]);
     expect(fitCells("abc", 0)).toEqual([]);
   });
+  it("drops spaces before the ellipsis", () => {
+    expect(fitCells("oauth2 stars", 8).join("")).toBe("oauth2… ");
+  });
 });
 
 describe("formatValue", () => {
@@ -53,7 +56,7 @@ describe("formatValue", () => {
 });
 
 describe("computeBoardLayout", () => {
-  // "activesupport" is 13 cells; 12345 is "12,345" (6) or "12.3K" (5).
+  // "flag_shih_tzu" is 13 cells; 12345 is "12,345" (6) or "12.3K" (5).
   const base = { locale: "en-US" };
 
   it("fits label and value on one line when unconstrained", () => {
@@ -109,7 +112,7 @@ describe("computeBoardLayout", () => {
   it("caps stacked width so long text truncates", () => {
     const layout = computeBoardLayout(rows, { maxColumns: 8 });
     expect(layout.columns).toBe(8);
-    expect(rowLines(rows[1], layout)[0]).toEqual(fitCells("activesupport", 8));
+    expect(rowLines(rows[1], layout)[0]).toEqual(fitCells("flag_shih_tzu", 8));
   });
 
   it("never shortens strings that look like numbers", () => {
@@ -170,14 +173,14 @@ describe("rowLines", () => {
   it("builds one inline line with an end-aligned value", () => {
     const layout = computeBoardLayout(rows);
     const [line] = rowLines(rows[0], layout);
-    expect(line?.join("")).toBe("rails         " + "12,345");
+    expect(line?.join("")).toBe("oauth         " + "12,345");
   });
 
   it("builds two lines when stacked", () => {
     const layout = computeBoardLayout(rows, { maxColumns: 13 });
     const lines = rowLines(rows[0], layout, "start");
     expect(lines.map((l) => l.join(""))).toEqual([
-      "rails        ",
+      "oauth        ",
       "12,345       ",
     ]);
   });

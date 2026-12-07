@@ -8,12 +8,16 @@ const groups = [
     id: "top",
     label: "Top",
     rows: [
-      { label: "rails", value: 100, href: "https://example.com/rails" },
-      { label: "rack", value: 90 },
-      { label: "puma", value: 80 },
+      {
+        label: "oauth2",
+        value: 100,
+        href: "https://github.com/ruby-oauth/oauth2",
+      },
+      { label: "os", value: 90 },
+      { label: "resque", value: 80 },
     ],
   },
-  { id: "new", label: "New", rows: [{ label: "kettle", value: 7 }] },
+  { id: "new", label: "New", rows: [{ label: "nomono", value: 7 }] },
 ];
 
 const srText = (container: HTMLElement) =>
@@ -30,9 +34,11 @@ describe("FlappyBoard", () => {
     const { container } = render(FlappyBoard, {
       props: { groups, rowsPerPage: 2 },
     });
-    expect(srText(container)).toEqual(["rails: 100", "rack: 90"]);
+    expect(srText(container)).toEqual(["oauth2: 100", "os: 90"]);
     const link = container.querySelector("a.flappy-row");
-    expect(link?.getAttribute("href")).toBe("https://example.com/rails");
+    expect(link?.getAttribute("href")).toBe(
+      "https://github.com/ruby-oauth/oauth2",
+    );
     expect(
       container.querySelector(".flappy-glyphs")?.getAttribute("aria-hidden"),
     ).toBe("true");
@@ -45,7 +51,7 @@ describe("FlappyBoard", () => {
     fireEvent.click(getByRole("button", { name: "New" }));
     flushSync();
     expect(container.querySelectorAll(".flappy-row")).toHaveLength(2);
-    expect(srText(container)).toEqual(["kettle: 7"]);
+    expect(srText(container)).toEqual(["nomono: 7"]);
   });
 
   it("advances with the Next button and reports it", async () => {
@@ -54,7 +60,7 @@ describe("FlappyBoard", () => {
       props: { groups, rowsPerPage: 2, onadvance },
     });
     await fireEvent.click(getByRole("button", { name: "Next" }));
-    expect(srText(container)).toEqual(["puma: 80"]);
+    expect(srText(container)).toEqual(["resque: 80"]);
     expect(onadvance).toHaveBeenCalledWith({
       group: "top",
       page: 1,
@@ -82,7 +88,7 @@ describe("FlappyBoard", () => {
     });
     vi.advanceTimersByTime(1000);
     flushSync();
-    expect(srText(container)).toEqual(["puma: 80"]);
+    expect(srText(container)).toEqual(["resque: 80"]);
   });
 
   it("does not rotate while paused by prop", () => {
@@ -91,7 +97,7 @@ describe("FlappyBoard", () => {
     });
     vi.advanceTimersByTime(5000);
     flushSync();
-    expect(srText(container)).toEqual(["rails: 100", "rack: 90"]);
+    expect(srText(container)).toEqual(["oauth2: 100", "os: 90"]);
   });
 
   it("pauses on hover", async () => {
@@ -101,7 +107,7 @@ describe("FlappyBoard", () => {
     await fireEvent.mouseEnter(container.querySelector("section")!);
     vi.advanceTimersByTime(5000);
     flushSync();
-    expect(srText(container)).toEqual(["rails: 100", "rack: 90"]);
+    expect(srText(container)).toEqual(["oauth2: 100", "os: 90"]);
   });
 
   it("selects a group from the prop and reports button changes", async () => {
@@ -109,7 +115,7 @@ describe("FlappyBoard", () => {
     const { container, getByRole } = render(FlappyBoard, {
       props: { groups, group: "new", ongroupchange },
     });
-    expect(srText(container)).toEqual(["kettle: 7"]);
+    expect(srText(container)).toEqual(["nomono: 7"]);
     await fireEvent.click(getByRole("button", { name: "Top" }));
     expect(ongroupchange).toHaveBeenCalledWith({ group: "top" });
     expect(
@@ -168,14 +174,14 @@ describe("FlappyBoard", () => {
   it("adds a title with the full text when cut short", () => {
     const { container } = render(FlappyBoard, {
       props: {
-        rows: [{ label: "activesupport", value: 1234567 }],
+        rows: [{ label: "flag_shih_tzu", value: 1234567 }],
         labelWidth: 6,
         valueWidth: 4,
       },
     });
     expect(container.querySelector(".flappy-row")?.getAttribute("title")).toBe(
-      "activesupport: 1,234,567",
+      "flag_shih_tzu: 1,234,567",
     );
-    expect(srText(container)).toEqual(["activesupport: 1,234,567"]);
+    expect(srText(container)).toEqual(["flag_shih_tzu: 1,234,567"]);
   });
 });

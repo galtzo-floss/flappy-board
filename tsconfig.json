@@ -13,5 +13,11 @@
     "noEmit": true,
     "types": ["svelte"]
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "*.ts", "*.js"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.svelte",
+    "*.ts",
+    "*.js",
+    "scripts/**/*.ts"
+  ]
 }
