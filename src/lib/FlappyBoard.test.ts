@@ -347,4 +347,85 @@ describe("FlappyBoard", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  describe("wrap and phrase", () => {
+    const brandRows = ["Members", "Family"].map((value) => ({
+      label: "Letter to LDS",
+      value,
+    }));
+    const lineText = (container: HTMLElement) =>
+      [...container.querySelectorAll(".flappy-line")].map((line) =>
+        [...line.querySelectorAll(".flappy-top")]
+          .map((c) => c.textContent)
+          .join(""),
+      );
+
+    it("wraps a long label instead of cutting it", () => {
+      const { container } = render(FlappyBoard, {
+        props: {
+          rows: brandRows,
+          rowsPerPage: 1,
+          layout: "stacked",
+          labelOverflow: "wrap",
+          preferWrap: true,
+          valueAlign: "start",
+        },
+      });
+      // Before the width is known, preferWrap picks the narrower layout:
+      // the label on two lines, the value on a third (as Palmyra did).
+      expect(lineText(container)).toEqual([
+        "LETTER\u00A0",
+        "TO\u00A0LDS\u00A0",
+        "MEMBERS",
+      ]);
+      const kinds = [...container.querySelectorAll(".flappy-line")].map(
+        (line) => line.querySelector(".flappy-cell")?.classList[1],
+      );
+      expect(kinds).toEqual(["flappy-label", "flappy-label", "flappy-value"]);
+      expect(srText(container)).toEqual(["Letter to LDS: Members"]);
+    });
+
+    it("truncates by default instead of wrapping", () => {
+      const { container } = render(FlappyBoard, {
+        props: {
+          rows: brandRows,
+          rowsPerPage: 1,
+          layout: "stacked",
+          labelWidth: 6,
+          valueWidth: 6,
+        },
+      });
+      expect(lineText(container)[0]).toBe("LETTE…");
+    });
+
+    it("keeps case when uppercase is off", () => {
+      const { container } = render(FlappyBoard, {
+        props: { rows: [{ label: "os", value: "1" }], uppercase: false },
+      });
+      expect(lineText(container)[0]).toBe("os\u00A01");
+    });
+
+    it("shows whole phrases in phrase display", () => {
+      const { container } = render(FlappyBoard, {
+        props: {
+          rows: [{ label: "رسالة", value: "العائلة" }],
+          display: "phrase",
+          dir: "rtl",
+        },
+      });
+      const section = container.querySelector("section")!;
+      expect(section.getAttribute("dir")).toBe("rtl");
+      expect(container.querySelector(".flappy-cell")).toBeNull();
+      expect(container.querySelector(".flappy-phrase-label")?.textContent).toBe(
+        "رسالة",
+      );
+      expect(container.querySelector(".flappy-phrase-value")?.textContent).toBe(
+        "العائلة",
+      );
+      expect(
+        container.querySelector(".flappy-phrases")?.getAttribute("aria-hidden"),
+      ).toBe("true");
+      expect(srText(container)).toEqual(["رسالة: العائلة"]);
+    });
+  });
 });

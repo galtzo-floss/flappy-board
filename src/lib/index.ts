@@ -16,10 +16,18 @@ export {
   DEFAULT_METRICS,
   ELLIPSIS,
   fitCells,
+  rowCells,
   rowLines,
+  boardText,
   toCharacters,
 } from "./layout.js";
-export type { BoardLayout, CellMetrics, LayoutOptions } from "./layout.js";
+export type {
+  BoardLayout,
+  CellKind,
+  CellMetrics,
+  LayoutOptions,
+  RowCells,
+} from "./layout.js";
 export type {
   BoardGroup,
   BoardRow,

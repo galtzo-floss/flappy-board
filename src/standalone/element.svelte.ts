@@ -28,6 +28,10 @@ const ATTRIBUTES = {
   controls: ["controls", boolean],
   paused: ["paused", boolean],
   "reduced-motion": ["reducedMotion", boolean],
+  "label-overflow": ["labelOverflow", text],
+  "prefer-wrap": ["preferWrap", boolean],
+  uppercase: ["uppercase", boolean],
+  display: ["display", text],
 } as const satisfies Record<
   string,
   readonly [keyof Props, (value: string | null) => unknown]

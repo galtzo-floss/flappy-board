@@ -4,8 +4,9 @@
  * Palmyra design tokens (--site-*, --font-*, --radius-md). It follows
  * Palmyra's own light/dark switch (html.dark), so it needs those tokens.
  *
- * Use with layout="stacked" and valueAlign="start", where every row shares
- * the brand name as its label.
+ * Use with layout="stacked", labelOverflow="wrap", valueAlign="start", and
+ * the brand name as every row's label. For right-to-left pages, add
+ * display="phrase".
  */
 .flappy-theme-palmyra {
   --flappy-font: var(--font-mono);
@@ -88,4 +89,45 @@
     black 6%
   );
   --flappy-button-border: var(--site-page-border);
+
+  /* Phrase display (Palmyra's right-to-left board). */
+  --flappy-phrase-font: var(--font-ui);
+  --flappy-phrase-fg: var(--site-text-strong);
+  --flappy-phrase-radius: var(--radius-md);
+  --flappy-phrase-label-border: 1px solid
+    color-mix(in srgb, var(--site-accent-border) 92%, transparent);
+  --flappy-phrase-label-bg: color-mix(
+    in srgb,
+    var(--site-page-surface) 92%,
+    black 8%
+  );
+  --flappy-phrase-label-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 14%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, black 10%, transparent);
+  --flappy-phrase-window-border: 1px solid
+    color-mix(in srgb, var(--site-page-border) 82%, transparent);
+  --flappy-phrase-window-bg: color-mix(
+    in srgb,
+    var(--site-page-surface-muted) 88%,
+    black 8%
+  );
+  --flappy-phrase-window-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 10%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, black 12%, transparent);
+}
+
+/* Narrow containers: shrink cells to fit, like Palmyra's header on phones. */
+@container (max-width: 48rem) {
+  .flappy-theme-palmyra {
+    --flappy-cell-width: clamp(
+      0.72rem,
+      calc((100cqw - 2.5rem) / var(--flappy-columns, 13)),
+      1.3rem
+    );
+    --flappy-cell-height: clamp(
+      1.7rem,
+      calc(var(--flappy-cell-width) * 2.4),
+      2.4rem
+    );
+  }
 }

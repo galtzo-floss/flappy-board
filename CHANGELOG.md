@@ -6,6 +6,29 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
+### Added
+
+- `labelOverflow="wrap"`: a stacked label too wide for the board wraps
+  instead of being cut, flowing onto the value's line or onto its own line.
+  `preferWrap` balances it over two lines even when it fits. Ported from
+  Palmyra, and tested cell by cell against Palmyra's original layout.
+- `display="phrase"`: whole-text labels and values that swap as a unit, for
+  scripts that cannot be split into cells and right-to-left pages.
+- `uppercase` prop (uppercases in JavaScript), `dir`, `fitMetrics`, and
+  `style` props.
+- `rowCells` and `boardText` layout helpers.
+- `<flappy-board>` attributes `label-overflow`, `prefer-wrap`, `uppercase`,
+  and `display`.
+
+### Changed
+
+- Cell text is uppercased in JavaScript rather than CSS.
+  `--flappy-text-transform` now defaults to `none`.
+- The `palmyra` theme shrinks cells in containers narrower than `48rem`,
+  matching Palmyra's header on phones, and styles phrase display.
+
 ## [0.1.0] - 2026-12-07
 
 First release. The board was originally built for Palmyra and is released
@@ -37,5 +60,6 @@ under MIT with the owner's permission.
   `rowLines`, `fitCells`, `columnsForWidth`).
 - Demo site at https://galtzo-floss.github.io/flappy-board/.
 
-[Unreleased]: https://github.com/galtzo-floss/flappy-board/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/galtzo-floss/flappy-board/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/galtzo-floss/flappy-board/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/galtzo-floss/flappy-board/releases/tag/v0.1.0

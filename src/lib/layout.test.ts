@@ -9,6 +9,7 @@ import {
   formatValue,
   isTruncated,
   lineKinds,
+  rowCells,
   rowLines,
   toCharacters,
 } from "./layout.js";
@@ -57,11 +58,18 @@ describe("formatValue", () => {
 
 describe("computeBoardLayout", () => {
   // "flag_shih_tzu" is 13 cells; 12345 is "12,345" (6) or "12.3K" (5).
-  const base = { locale: "en-US" };
+  const base = {
+    locale: "en-US",
+    uppercase: true,
+    wrap: "none",
+    trimValues: false,
+  };
+  const inline = { ...base, linesPerRow: 1 };
+  const stacked = { ...base, linesPerRow: 2 };
 
   it("fits label and value on one line when unconstrained", () => {
     expect(computeBoardLayout(rows)).toEqual({
-      ...base,
+      ...inline,
       columns: 13 + 1 + 6,
       labelWidth: 13,
       valueWidth: 6,
@@ -80,7 +88,7 @@ describe("computeBoardLayout", () => {
 
   it("shortens numbers before stacking", () => {
     expect(computeBoardLayout(rows, { maxColumns: 19 })).toEqual({
-      ...base,
+      ...inline,
       columns: 19,
       labelWidth: 13,
       valueWidth: 5,
@@ -92,7 +100,7 @@ describe("computeBoardLayout", () => {
 
   it("stacks label over value when still too narrow", () => {
     expect(computeBoardLayout(rows, { maxColumns: 18 })).toEqual({
-      ...base,
+      ...stacked,
       columns: 13,
       labelWidth: 13,
       valueWidth: 13,
@@ -112,7 +120,7 @@ describe("computeBoardLayout", () => {
   it("caps stacked width so long text truncates", () => {
     const layout = computeBoardLayout(rows, { maxColumns: 8 });
     expect(layout.columns).toBe(8);
-    expect(rowLines(rows[1], layout)[0]).toEqual(fitCells("flag_shih_tzu", 8));
+    expect(rowLines(rows[1], layout)[0]).toEqual(fitCells("FLAG_SHIH_TZU", 8));
   });
 
   it("never shortens strings that look like numbers", () => {
@@ -128,7 +136,7 @@ describe("computeBoardLayout", () => {
       arrangement: "inline",
     });
     expect(layout).toEqual({
-      ...base,
+      ...inline,
       columns: 10,
       labelWidth: 4,
       valueWidth: 5,
@@ -173,14 +181,14 @@ describe("rowLines", () => {
   it("builds one inline line with an end-aligned value", () => {
     const layout = computeBoardLayout(rows);
     const [line] = rowLines(rows[0], layout);
-    expect(line?.join("")).toBe("oauth         " + "12,345");
+    expect(line?.join("")).toBe("OAUTH         " + "12,345");
   });
 
   it("builds two lines when stacked", () => {
     const layout = computeBoardLayout(rows, { maxColumns: 13 });
     const lines = rowLines(rows[0], layout, "start");
     expect(lines.map((l) => l.join(""))).toEqual([
-      "oauth        ",
+      "OAUTH        ",
       "12,345       ",
     ]);
   });
@@ -232,5 +240,51 @@ describe("column metrics", () => {
 
   it("never returns fewer than one column", () => {
     expect(columnsForWidth(0, DEFAULT_METRICS)).toBe(1);
+  });
+});
+
+describe("rowCells with labelOverflow wrap", () => {
+  const brand = [{ label: "Letter to LDS", value: "Members" }];
+
+  it("flows the rest of the label onto the value line", () => {
+    const layout = computeBoardLayout(brand, {
+      arrangement: "stacked",
+      labelOverflow: "wrap",
+      preferWrap: true,
+      maxColumns: 11,
+    });
+    expect(layout).toMatchObject({ wrap: "flow", columns: 11 });
+    const cells = rowCells(brand[0], layout, "start");
+    expect(cells.lines.map((l) => l.join(""))).toEqual([
+      "LETTER TO L",
+      "DS MEMBERS ",
+    ]);
+    expect(cells.kinds[1]?.slice(0, 4)).toEqual([
+      "label",
+      "label",
+      "spacer",
+      "value",
+    ]);
+    // The value flaps in order from its own first cell.
+    expect(cells.order[1]?.slice(0, 5)).toEqual([0, 1, 2, 0, 1]);
+  });
+
+  it("never cuts a wrapped label", () => {
+    const layout = computeBoardLayout(brand, {
+      arrangement: "stacked",
+      labelOverflow: "wrap",
+      maxColumns: 3,
+    });
+    expect(layout.wrap).toBe("lines");
+    expect(isTruncated(brand[0], layout)).toBe(false);
+  });
+
+  it("keeps the plain stacked layout when it fits", () => {
+    const layout = computeBoardLayout(brand, {
+      arrangement: "stacked",
+      labelOverflow: "wrap",
+      maxColumns: 40,
+    });
+    expect(layout).toMatchObject({ wrap: "none", columns: 13 });
   });
 });
