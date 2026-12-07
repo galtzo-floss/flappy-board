@@ -29,7 +29,8 @@
       "svelte": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./themes/*.css": "./dist/themes/*.css"
+    "./themes/*.css": "./dist/themes/*.css",
+    "./standalone": "./dist/standalone/flappy-board.js"
   },
   "files": [
     "dist",
@@ -37,7 +38,7 @@
     "!dist/**/*.spec.*"
   ],
   "scripts": {
-    "build": "svelte-package -i src/lib -o dist && publint",
+    "build": "svelte-package -i src/lib -o dist && vite build -c vite.standalone.config.ts && node scripts/check-size.mjs && publint",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "prettier --check . && eslint .",
     "format": "prettier --write .",
@@ -66,5 +67,7 @@
     "typescript-eslint": "^8.74.0",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
-  }
+  },
+  "unpkg": "./dist/standalone/flappy-board.js",
+  "jsdelivr": "./dist/standalone/flappy-board.js"
 }

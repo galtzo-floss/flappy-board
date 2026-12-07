@@ -8,6 +8,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `<flappy-board>` custom element for pages without Svelte, published as
+  `flappy-board/standalone` (`dist/standalone/flappy-board.js`, about 26 KB
+  gzipped with Svelte bundled). Rows come from attributes, properties, or a
+  JSON script child. CI enforces a 30 KB gzip budget.
+
 - Accessibility: rows render as a list. Buttons render only after JavaScript
   loads. Viewer-initiated changes are announced politely. Buttons carry
   `aria-controls`. Touch no longer pauses the board.
