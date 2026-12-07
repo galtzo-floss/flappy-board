@@ -6,35 +6,36 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07
+
+First release. The board was originally built for Palmyra and is released
+under MIT with the owner's permission.
+
 ### Added
 
-- Demo site (`demo/`, deployed to GitHub Pages) with both variants, every
-  theme in light and dark, reduced motion, and a server-rendered no-JS
-  board. Playwright screenshot tests run against it at desktop and mobile
-  widths in CI.
-- `reducedMotion` prop to force reduced motion on or off.
+- `FlappyBoard` Svelte 5 component: rows of `label` / `value` pairs with
+  optional switchable groups, staggered split flaps, and a fixed height.
+- `full` and `compact` variants.
+- Fitting: label and value share a line, numbers shorten (`48.2M`), the value
+  moves under the label, then text is cut with `…`. The `layout` prop picks
+  `auto`, `inline`, or `stacked`. Cut rows get a `title` with the full text.
+- Props for groups, interval, rows per page, widths, alignment, `locale`, and
+  `reducedMotion`. Bindable `group` and `paused`. Callbacks `onadvance`,
+  `ongroupchange`, and `onpausechange`. Methods `next`, `previousPage`,
+  `pause`, `resume`, and `selectGroup`.
+- Theming: every visual is a documented `--flappy-*` custom property,
+  including flap timing. Example themes ship as
+  `flappy-board/themes/{neutral,neon,palmyra}.css`.
+- Accessibility: server-rendered rows are a plain list of links before or
+  without JavaScript. The flap glyphs are hidden from screen readers, and
+  each row's full text is exposed once. Rotation is silent, and changes the
+  viewer makes are announced politely. Rotation pauses on hover, focus,
+  off-screen, and with `prefers-reduced-motion`.
 - `<flappy-board>` custom element for pages without Svelte, published as
-  `flappy-board/standalone` (`dist/standalone/flappy-board.js`, about 26 KB
-  gzipped with Svelte bundled). Rows come from attributes, properties, or a
-  JSON script child. CI enforces a 30 KB gzip budget.
-- Accessibility: rows render as a list. Buttons render only after JavaScript
-  loads. Viewer-initiated changes are announced politely. Buttons carry
-  `aria-controls`. Touch no longer pauses the board.
+  `flappy-board/standalone` (about 26 KB gzipped, Svelte bundled).
+- Headless `BoardController` and layout helpers (`computeBoardLayout`,
+  `rowLines`, `fitCells`, `columnsForWidth`).
+- Demo site at https://galtzo-floss.github.io/flappy-board/.
 
-- Svelte 5 + TypeScript package scaffold, CI, and tag-driven npm release.
-- `FlappyBoard` component, ported from Palmyra's split-flap board: staggered
-  flaps, responsive column fitting (inline, stacked, then truncated), fixed
-  height, and a reduced-motion fallback.
-- Headless `BoardController` with rotation, pause reasons, next/previous, and
-  group switching. Usable without Svelte.
-- Layout helpers: `computeBoardLayout`, `rowLines`, `fitCells`,
-  `columnsForWidth`.
-- Theming: every visual is a documented `--flappy-*` custom property, including
-  flap timing (`--flappy-stagger` replaces the `stagger` prop). Example themes
-  ship as `flappy-board/themes/{neutral,neon,palmyra}.css`.
-- `full` and `compact` variants. Compact uses smaller cells and stays on one
-  line.
-- `layout` prop (`auto`, `inline`, `stacked`) and `locale` prop.
-- Truncation drops spaces before the ellipsis (`oauth2…`, not `oauth2 …`).
-- Numbers are grouped (`48,213,977`) and shorten (`48.2M`) before anything is
-  cut. Cut rows get a `title` with the full text.
+[Unreleased]: https://github.com/galtzo-floss/flappy-board/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/galtzo-floss/flappy-board/releases/tag/v0.1.0
