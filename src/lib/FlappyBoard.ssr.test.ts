@@ -1,0 +1,38 @@
+// @vitest-environment node
+import { render } from "svelte/server";
+import { describe, expect, it } from "vitest";
+import FlappyBoard from "./FlappyBoard.svelte";
+
+const groups = [
+  {
+    id: "top",
+    label: "Top 24",
+    rows: [
+      { label: "os", value: "493.5M", href: "https://github.com/rdp/os" },
+      { label: "oauth2", value: 290_000_000 },
+    ],
+  },
+  { id: "new", label: "Top 10 New", rows: [{ label: "nomono", value: 1 }] },
+];
+
+describe("server render (no JavaScript)", () => {
+  // Drop Svelte's hydration markers so assertions read like plain HTML.
+  const body = render(FlappyBoard, {
+    props: { groups, rowsPerPage: 1, label: "Gem downloads" },
+  }).body.replace(/<!--.*?-->/g, "");
+
+  it("renders the first row as plain, linked HTML", () => {
+    expect(body).toMatch(
+      /<a[^>]*href="https:\/\/github.com\/rdp\/os"[^>]*>\s*<span class="flappy-sr[^"]*">\s*os: 493.5M\s*<\/span>/,
+    );
+    expect(body).toContain('aria-label="Gem downloads"');
+  });
+
+  it("renders only the first page", () => {
+    expect(body).not.toContain("oauth2");
+  });
+
+  it("renders no buttons, which would not work without JavaScript", () => {
+    expect(body).not.toContain("<button");
+  });
+});

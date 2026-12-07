@@ -21,7 +21,9 @@ const groups = [
 ];
 
 const srText = (container: HTMLElement) =>
-  [...container.querySelectorAll(".flappy-sr")].map((n) => n.textContent);
+  [...container.querySelectorAll(".flappy-row .flappy-sr")].map(
+    (n) => n.textContent,
+  );
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -76,7 +78,7 @@ describe("FlappyBoard", () => {
     const button = getByRole("button", { name: "Pause" });
     await fireEvent.click(button);
     expect(button.textContent).toBe("Play");
-    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(button.hasAttribute("aria-pressed")).toBe(false);
     expect(onpausechange).toHaveBeenLastCalledWith(
       expect.objectContaining({ paused: true }),
     );
@@ -104,7 +106,9 @@ describe("FlappyBoard", () => {
     const { container } = render(FlappyBoard, {
       props: { groups, rowsPerPage: 2, interval: 1000 },
     });
-    await fireEvent.mouseEnter(container.querySelector("section")!);
+    await fireEvent.pointerEnter(container.querySelector("section")!, {
+      pointerType: "mouse",
+    });
     vi.advanceTimersByTime(5000);
     flushSync();
     expect(srText(container)).toEqual(["oauth2: 100", "os: 90"]);
@@ -183,5 +187,132 @@ describe("FlappyBoard", () => {
       "flag_shih_tzu: 1,234,567",
     );
     expect(srText(container)).toEqual(["flag_shih_tzu: 1,234,567"]);
+  });
+
+  describe("accessibility", () => {
+    it("does not pause on touch, which has no hover-out", async () => {
+      const { container } = render(FlappyBoard, {
+        props: { groups, rowsPerPage: 2, interval: 1000 },
+      });
+      await fireEvent.pointerEnter(container.querySelector("section")!, {
+        pointerType: "touch",
+      });
+      vi.advanceTimersByTime(1000);
+      flushSync();
+      expect(srText(container)).toEqual(["resque: 80"]);
+    });
+
+    it("pauses while focused and resumes when focus leaves", async () => {
+      const { container, getByRole } = render(FlappyBoard, {
+        props: { groups, rowsPerPage: 2, interval: 1000 },
+      });
+      const next = getByRole("button", { name: "Next" });
+      await fireEvent.focusIn(next);
+      vi.advanceTimersByTime(5000);
+      flushSync();
+      expect(srText(container)).toEqual(["oauth2: 100", "os: 90"]);
+      await fireEvent.focusOut(next, { relatedTarget: document.body });
+      vi.advanceTimersByTime(1000);
+      flushSync();
+      expect(srText(container)).toEqual(["resque: 80"]);
+    });
+
+    it("hides empty slots and glyphs from assistive tech", async () => {
+      const { container, getByRole } = render(FlappyBoard, {
+        props: { groups, rowsPerPage: 2 },
+      });
+      await fireEvent.click(getByRole("button", { name: "Next" }));
+      const slots = container.querySelectorAll("li.flappy-slot");
+      expect(slots).toHaveLength(2);
+      expect(slots[0]?.hasAttribute("aria-hidden")).toBe(false);
+      expect(slots[1]?.getAttribute("aria-hidden")).toBe("true");
+      for (const glyphs of container.querySelectorAll(".flappy-glyphs")) {
+        expect(glyphs.getAttribute("aria-hidden")).toBe("true");
+      }
+    });
+
+    it("points every button at the rows it controls", () => {
+      const { container, getAllByRole } = render(FlappyBoard, {
+        props: { groups, rowsPerPage: 2 },
+      });
+      const list = container.querySelector("ul.flappy-panel")!;
+      expect(list.id).not.toBe("");
+      for (const button of getAllByRole("button")) {
+        expect(button.getAttribute("aria-controls")).toBe(list.id);
+      }
+    });
+
+    it("announces manual changes but not automatic rotation", async () => {
+      const { container, getByRole } = render(FlappyBoard, {
+        props: { groups, rowsPerPage: 2, interval: 1000 },
+      });
+      const live = container.querySelector("[aria-live=polite]")!;
+      vi.advanceTimersByTime(1000);
+      flushSync();
+      expect(live.textContent).toBe("");
+      await fireEvent.click(getByRole("button", { name: "Next" }));
+      expect(live.textContent).toBe("Top, page 1 of 2");
+      await fireEvent.click(getByRole("button", { name: "New" }));
+      expect(live.textContent).toBe("New");
+    });
+
+    it("starts static with reduced motion but still advances manually", async () => {
+      const matchMedia = vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }));
+      vi.stubGlobal("matchMedia", matchMedia);
+      try {
+        const { container, getByRole } = render(FlappyBoard, {
+          props: { groups, rowsPerPage: 2, interval: 1000 },
+        });
+        expect(matchMedia).toHaveBeenCalledWith(
+          "(prefers-reduced-motion: reduce)",
+        );
+        vi.advanceTimersByTime(5000);
+        flushSync();
+        expect(srText(container)).toEqual(["oauth2: 100", "os: 90"]);
+        await fireEvent.click(getByRole("button", { name: "Next" }));
+        expect(srText(container)).toEqual(["resque: 80"]);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it("pauses while off-screen", () => {
+      let report: (
+        entries: Array<{ isIntersecting: boolean }>,
+      ) => void = () => {};
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          constructor(callback: typeof report) {
+            report = callback;
+          }
+          observe() {}
+          disconnect() {}
+        },
+      );
+      try {
+        const { container } = render(FlappyBoard, {
+          props: { groups, rowsPerPage: 2, interval: 1000 },
+        });
+        // Not reported visible yet: stays still.
+        vi.advanceTimersByTime(2000);
+        flushSync();
+        expect(srText(container)).toEqual(["oauth2: 100", "os: 90"]);
+        report([{ isIntersecting: true }]);
+        vi.advanceTimersByTime(1000);
+        flushSync();
+        expect(srText(container)).toEqual(["resque: 80"]);
+        report([{ isIntersecting: false }]);
+        vi.advanceTimersByTime(5000);
+        flushSync();
+        expect(srText(container)).toEqual(["resque: 80"]);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
   });
 });
