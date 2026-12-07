@@ -7,6 +7,8 @@ export default defineConfig({
   resolve: { conditions: ["browser"] },
   test: {
     environment: "jsdom",
+    // Load real CSS so theme tests can read it.
+    css: true,
     include: ["src/**/*.test.ts"],
   },
 });

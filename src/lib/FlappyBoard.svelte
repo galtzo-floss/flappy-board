@@ -5,7 +5,11 @@
   import {
     columnsForWidth,
     computeBoardLayout,
+    DEFAULT_LOCALE,
     DEFAULT_METRICS,
+    formatValue,
+    isTruncated,
+    lineKinds,
     rowLines,
   } from "./layout.js";
   import type { CellMetrics } from "./layout.js";
@@ -20,9 +24,13 @@
     group?: string;
     /** Milliseconds between pages. 0 turns automatic rotation off. */
     interval?: number;
-    /** Delay between neighbouring cells flipping, in ms. */
-    stagger?: number;
     variant?: BoardVariant;
+    /**
+     * `auto` puts the value under the label only when one line is too narrow.
+     * `inline` never stacks and truncates the label instead. `stacked` always
+     * stacks. Defaults to `auto` for `full` and `inline` for `compact`.
+     */
+    layout?: "auto" | "inline" | "stacked";
     /** Rows shown at once. Defaults to 5 for `full` and 1 for `compact`. */
     rowsPerPage?: number;
     /** Fixed label width in cells. */
@@ -30,6 +38,8 @@
     /** Fixed value width in cells. */
     valueWidth?: number;
     valueAlign?: "start" | "end";
+    /** Locale for numeric values. Default `en-US`, so server and client render the same text. */
+    locale?: string;
     /** Paused by the user. Bindable. */
     paused?: boolean;
     /** Show pause, next, and group buttons. Defaults to true for `full`. */
@@ -47,12 +57,13 @@
     groups,
     group = $bindable(),
     interval = 5000,
-    stagger = 40,
     variant = "full",
+    layout: arrangementProp,
     rowsPerPage,
     labelWidth,
     valueWidth,
     valueAlign = "end",
+    locale = DEFAULT_LOCALE,
     paused = $bindable(false),
     controls,
     label = "Board",
@@ -67,6 +78,9 @@
     Math.max(rowsPerPage ?? (variant === "compact" ? 1 : 5), 1),
   );
   const showControls = $derived(controls ?? variant === "full");
+  const arrangement = $derived(
+    arrangementProp ?? (variant === "compact" ? "inline" : "auto"),
+  );
 
   // Created once with the initial props; the effects below keep it in sync.
   // It starts paused as "hidden" so nothing rotates before mount (or on the server).
@@ -112,7 +126,7 @@
   const layout = $derived(
     computeBoardLayout(
       allGroups.flatMap((g) => g.rows),
-      { maxColumns, labelWidth, valueWidth },
+      { maxColumns, labelWidth, valueWidth, locale, arrangement },
     ),
   );
 
@@ -224,16 +238,16 @@
   now: string[],
   before: string[],
 )}
+  {@const kinds = lineKinds(layout, lineIndex)}
   <span class="flappy-line">
     {#each now as char, i (i)}
       {@const from = blank(before[i])}
       {@const to = blank(char)}
       {@const changed = from !== to && boardState.cycle > 0}
       <span
-        class="flappy-cell"
+        class="flappy-cell flappy-{kinds[i]}"
         class:flappy-changed={changed}
-        style:--flappy-delay="{(i + lineIndex * layout.columns) * stagger +
-          rowIndex * stagger * 2}ms"
+        style:--flappy-i={i + rowIndex * 2}
       >
         <span class="flappy-half flappy-top">{to}</span>
         <span class="flappy-half flappy-bottom">{to}</span>
@@ -252,6 +266,7 @@
   bind:this={root}
   class="flappy-board flappy-{variant} {className}"
   class:flappy-stacked={layout.stacked}
+  style:--flappy-columns={layout.columns}
   aria-label={label}
   data-paused={boardState.paused || undefined}
   onmouseenter={() => controller.pause("hover")}
@@ -274,11 +289,7 @@
     </div>
   {/if}
 
-  <div
-    bind:this={board}
-    class="flappy-panel"
-    style:--flappy-columns={layout.columns}
-  >
+  <div bind:this={board} class="flappy-panel">
     {#each current as row, r (r)}
       {@const now = rowLines(row, layout, valueAlign)}
       {@const before = rowLines(previous[r], layout, valueAlign)}
@@ -287,9 +298,14 @@
         class="flappy-row"
         class:flappy-empty={!row}
         href={row?.href}
+        title={row && isTruncated(row, layout)
+          ? `${row.label}: ${formatValue(row.value, false, locale)}`
+          : undefined}
       >
         {#if row}
-          <span class="flappy-sr">{row.label}: {row.value}</span>
+          <span class="flappy-sr">
+            {row.label}: {formatValue(row.value, false, locale)}
+          </span>
         {/if}
         <span class="flappy-glyphs" aria-hidden="true">
           {#each now as line, l (l)}
@@ -322,44 +338,40 @@
 </section>
 
 <style>
+  /*
+   * Every visual is a --flappy-* custom property (see README "Theming").
+   * Private --_* copies hold the defaults: the neutral dark skin.
+   */
   .flappy-board {
-    --_bg: var(--flappy-board-bg, #1c1d21);
-    --_border: var(--flappy-board-border, #2e3036);
-    --_radius: var(--flappy-board-radius, 0.5rem);
-    --_padding: var(--flappy-board-padding, 0.5rem);
+    --_board-bg: var(--flappy-board-bg, #1c1d21);
+    --_board-border: var(--flappy-board-border, #2e3036);
     --_cell-w: var(--flappy-cell-width, 1.3rem);
     --_cell-h: var(--flappy-cell-height, 2.4rem);
-    --_cell-gap: var(--flappy-cell-gap, 0.18rem);
-    --_cell-radius: var(--flappy-cell-radius, 0.3rem);
-    --_cell-bg: var(--flappy-cell-bg, #2a2c31);
-    --_cell-fg: var(--flappy-cell-fg, #f4f4f2);
-    --_split: var(--flappy-split-color, rgb(0 0 0 / 0.45));
-    --_row-gap: var(--flappy-row-gap, 0.25rem);
-    --_duration: var(--flappy-flip-duration, 640ms);
-    --_font: var(
-      --flappy-font,
-      ui-monospace,
-      "SFMono-Regular",
-      Menlo,
-      monospace
-    );
+    --_focus: var(--flappy-focus-ring, #7aa7ff);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: var(--flappy-controls-gap, 0.5rem);
     width: 100%;
     max-width: 100%;
+  }
+
+  .flappy-compact {
+    --_cell-w: var(--flappy-cell-width, 0.95rem);
+    --_cell-h: var(--flappy-cell-height, 1.75rem);
+    flex-direction: row;
+    align-items: center;
   }
 
   .flappy-panel {
     display: inline-flex;
     flex-direction: column;
-    gap: var(--_row-gap);
+    gap: var(--flappy-row-gap, 0.25rem);
     max-width: 100%;
-    padding: var(--_padding);
-    border: 1px solid var(--_border);
-    border-radius: var(--_radius);
-    background: var(--_bg);
+    padding: var(--flappy-board-padding, 0.5rem);
+    border: 1px solid var(--_board-border);
+    border-radius: var(--flappy-board-radius, 0.5rem);
+    background: var(--_board-bg);
     box-shadow: var(
       --flappy-board-shadow,
       inset 0 1px 0 rgb(255 255 255 / 0.08),
@@ -367,52 +379,86 @@
     );
   }
 
+  .flappy-compact .flappy-panel {
+    padding: var(--flappy-board-padding, 0.25rem);
+    border-radius: var(--flappy-board-radius, 0.375rem);
+  }
+
   .flappy-row {
+    --_glow: var(--flappy-glow, none);
     display: block;
     color: inherit;
     text-decoration: none;
-    border-radius: calc(var(--_cell-radius) + 2px);
+    border-radius: calc(var(--flappy-cell-radius, 0.3rem) + 2px);
+  }
+
+  /* The active row is the one hovered or focused, else the first. */
+  .flappy-row:hover,
+  .flappy-row:focus-visible,
+  .flappy-panel:not(:has(.flappy-row:hover, .flappy-row:focus-visible))
+    .flappy-row:first-child {
+    --_glow: var(--flappy-active-glow, var(--flappy-glow, none));
   }
 
   a.flappy-row:hover .flappy-half,
   a.flappy-row:focus-visible .flappy-half {
-    color: var(--flappy-link-hover-fg, var(--_cell-fg));
-    filter: brightness(1.2);
+    filter: var(--flappy-link-hover-filter, brightness(1.25));
   }
 
   .flappy-row:focus-visible {
-    outline: 2px solid var(--flappy-focus-ring, #7aa7ff);
+    outline: 2px solid var(--_focus);
     outline-offset: 2px;
   }
 
   .flappy-glyphs {
     display: flex;
     flex-direction: column;
-    gap: var(--_row-gap);
+    gap: var(--flappy-row-gap, 0.25rem);
   }
 
   .flappy-line {
     display: flex;
-    column-gap: var(--_cell-gap);
+    column-gap: var(--flappy-cell-gap, 0.18rem);
   }
 
   .flappy-cell {
+    --_bg: var(--flappy-cell-bg, #2a2c31);
+    --_fg: var(--flappy-cell-fg, #f4f4f2);
+    --_face: var(--flappy-cell-face, var(--_bg));
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
     width: var(--_cell-w);
     height: var(--_cell-h);
     overflow: hidden;
-    border-radius: var(--_cell-radius);
-    background: var(--_cell-bg);
-    color: var(--_cell-fg);
-    font-family: var(--_font);
+    border-radius: var(--flappy-cell-radius, 0.3rem);
+    background: var(--_bg);
+    color: var(--_fg);
+    font-family: var(
+      --flappy-font,
+      ui-monospace,
+      "SFMono-Regular",
+      Menlo,
+      monospace
+    );
     font-size: var(--flappy-font-size, calc(var(--_cell-w) * 1.06));
     font-weight: var(--flappy-font-weight, 700);
     line-height: 1;
+    text-shadow: var(--_glow);
     text-transform: var(--flappy-text-transform, uppercase);
     perspective: 240px;
-    box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.25);
+    box-shadow: var(--flappy-cell-shadow, inset 0 -1px 0 rgb(0 0 0 / 0.25));
+  }
+
+  .flappy-label,
+  .flappy-spacer {
+    --_bg: var(--flappy-label-cell-bg, var(--flappy-cell-bg, #2a2c31));
+    --_fg: var(--flappy-label-cell-fg, var(--flappy-cell-fg, #f4f4f2));
+    --_face: var(--flappy-label-cell-face, var(--flappy-cell-face, var(--_bg)));
+    box-shadow: var(
+      --flappy-label-cell-shadow,
+      var(--flappy-cell-shadow, inset 0 -1px 0 rgb(0 0 0 / 0.25))
+    );
   }
 
   .flappy-cell::after {
@@ -421,7 +467,7 @@
     inset: 50% 0 auto;
     z-index: 5;
     height: 1px;
-    background: var(--_split);
+    background: var(--flappy-split-color, rgb(0 0 0 / 0.45));
   }
 
   .flappy-half,
@@ -433,7 +479,7 @@
     justify-content: center;
     line-height: var(--_cell-h);
     backface-visibility: hidden;
-    background: var(--_cell-bg);
+    background: var(--_face);
   }
 
   .flappy-top {
@@ -447,19 +493,23 @@
   }
 
   .flappy-leaf {
+    --_delay: calc(var(--flappy-i, 0) * var(--flappy-stagger, 40ms));
     z-index: 6;
   }
 
   .flappy-leaf-out {
-    animation: flappy-top var(--_duration) cubic-bezier(0.6, 0, 0.4, 1) both;
-    animation-delay: var(--flappy-delay);
+    background: var(--flappy-leaf-out-bg, var(--_face));
+    animation: flappy-top var(--flappy-flip-duration, 640ms)
+      var(--flappy-flip-easing-out, cubic-bezier(0.6, 0, 0.4, 1)) both;
+    animation-delay: var(--_delay);
   }
 
   .flappy-leaf-in {
+    background: var(--flappy-leaf-in-bg, var(--_face));
     transform: rotateX(90deg);
-    animation: flappy-bottom var(--_duration) cubic-bezier(0.2, 0.8, 0.2, 1)
-      both;
-    animation-delay: calc(var(--flappy-delay) + 70ms);
+    animation: flappy-bottom var(--flappy-flip-duration, 640ms)
+      var(--flappy-flip-easing-in, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
+    animation-delay: calc(var(--_delay) + var(--flappy-flip-overlap, 70ms));
   }
 
   @keyframes flappy-top {
@@ -469,14 +519,14 @@
     }
     to {
       transform: rotateX(-90deg);
-      filter: brightness(0.7);
+      filter: brightness(var(--flappy-leaf-shade, 0.7));
     }
   }
 
   @keyframes flappy-bottom {
     from {
       transform: rotateX(90deg);
-      filter: brightness(0.7);
+      filter: brightness(var(--flappy-leaf-shade, 0.7));
     }
     to {
       transform: rotateX(0deg);
@@ -495,21 +545,21 @@
     min-height: 2.75rem;
     min-width: 2.75rem;
     padding: 0.25rem 0.75rem;
-    border: 1px solid var(--_border);
+    border: 1px solid var(--flappy-button-border, var(--_board-border));
     border-radius: var(--flappy-button-radius, 0.375rem);
     background: var(--flappy-button-bg, transparent);
     color: var(--flappy-button-fg, inherit);
-    font: inherit;
+    font: var(--flappy-button-font, inherit);
     cursor: pointer;
   }
 
   .flappy-button[aria-pressed="true"] {
-    background: var(--flappy-button-active-bg, var(--_bg));
-    color: var(--flappy-button-active-fg, var(--_cell-fg));
+    background: var(--flappy-button-active-bg, var(--_board-bg));
+    color: var(--flappy-button-active-fg, var(--flappy-cell-fg, #f4f4f2));
   }
 
   .flappy-button:focus-visible {
-    outline: 2px solid var(--flappy-focus-ring, #7aa7ff);
+    outline: 2px solid var(--_focus);
     outline-offset: 2px;
   }
 

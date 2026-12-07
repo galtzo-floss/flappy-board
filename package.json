@@ -28,7 +28,8 @@
       "types": "./dist/index.d.ts",
       "svelte": "./dist/index.js",
       "default": "./dist/index.js"
-    }
+    },
+    "./themes/*.css": "./dist/themes/*.css"
   },
   "files": [
     "dist",
@@ -41,7 +42,8 @@
     "lint": "prettier --check . && eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "readme:images": "node scripts/readme-images.mjs"
   },
   "peerDependencies": {
     "svelte": "^5.0.0"

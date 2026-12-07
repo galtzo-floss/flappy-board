@@ -6,13 +6,16 @@ import {
   DEFAULT_METRICS,
   ELLIPSIS,
   fitCells,
+  formatValue,
+  isTruncated,
+  lineKinds,
   rowLines,
   toCharacters,
 } from "./layout.js";
 
 const rows = [
-  { label: "rails", value: 12345 },
-  { label: "activesupport", value: 9 },
+  { label: "oauth", value: 12345 },
+  { label: "flag_shih_tzu", value: 9 },
 ];
 
 describe("toCharacters", () => {
@@ -33,37 +36,122 @@ describe("fitCells", () => {
     expect(fitCells("abc", 1)).toEqual([ELLIPSIS]);
     expect(fitCells("abc", 0)).toEqual([]);
   });
+  it("drops spaces before the ellipsis", () => {
+    expect(fitCells("oauth2 stars", 8).join("")).toBe("oauth2… ");
+  });
+});
+
+describe("formatValue", () => {
+  it("groups digits in numbers and leaves strings alone", () => {
+    expect(formatValue(1234567)).toBe("1,234,567");
+    expect(formatValue("1234567")).toBe("1234567");
+  });
+  it("shortens numbers in compact mode", () => {
+    expect(formatValue(1234567, true)).toBe("1.2M");
+    expect(formatValue(999, true)).toBe("999");
+  });
+  it("uses the given locale", () => {
+    expect(formatValue(1234567, false, "de-DE")).toBe("1.234.567");
+  });
 });
 
 describe("computeBoardLayout", () => {
+  // "flag_shih_tzu" is 13 cells; 12345 is "12,345" (6) or "12.3K" (5).
+  const base = { locale: "en-US" };
+
   it("fits label and value on one line when unconstrained", () => {
     expect(computeBoardLayout(rows)).toEqual({
-      columns: 13 + 1 + 5,
+      ...base,
+      columns: 13 + 1 + 6,
       labelWidth: 13,
-      valueWidth: 5,
+      valueWidth: 6,
       spacer: 1,
       stacked: false,
+      compactNumbers: false,
     });
   });
 
   it("stays inline when it exactly fits", () => {
-    expect(computeBoardLayout(rows, { maxColumns: 19 }).stacked).toBe(false);
+    expect(computeBoardLayout(rows, { maxColumns: 20 })).toMatchObject({
+      stacked: false,
+      compactNumbers: false,
+    });
   });
 
-  it("stacks label over value when too narrow", () => {
+  it("shortens numbers before stacking", () => {
+    expect(computeBoardLayout(rows, { maxColumns: 19 })).toEqual({
+      ...base,
+      columns: 19,
+      labelWidth: 13,
+      valueWidth: 5,
+      spacer: 1,
+      stacked: false,
+      compactNumbers: true,
+    });
+  });
+
+  it("stacks label over value when still too narrow", () => {
     expect(computeBoardLayout(rows, { maxColumns: 18 })).toEqual({
+      ...base,
       columns: 13,
       labelWidth: 13,
       valueWidth: 13,
       spacer: 0,
       stacked: true,
+      compactNumbers: false,
     });
+  });
+
+  it("shortens long numbers when stacked", () => {
+    const big = [{ label: "xxxxxx", value: 1234567890123 }];
+    const layout = computeBoardLayout(big, { maxColumns: 8 });
+    expect(layout).toMatchObject({ stacked: true, compactNumbers: true });
+    expect(rowLines(big[0], layout, "start")[1]?.join("").trim()).toBe("1.2T");
   });
 
   it("caps stacked width so long text truncates", () => {
     const layout = computeBoardLayout(rows, { maxColumns: 8 });
     expect(layout.columns).toBe(8);
-    expect(rowLines(rows[1], layout)[0]).toEqual(fitCells("activesupport", 8));
+    expect(rowLines(rows[1], layout)[0]).toEqual(fitCells("flag_shih_tzu", 8));
+  });
+
+  it("never shortens strings that look like numbers", () => {
+    const layout = computeBoardLayout([{ label: "a", value: "1,234,567" }], {
+      maxColumns: 6,
+    });
+    expect(layout.compactNumbers).toBe(false);
+  });
+
+  it("keeps one line in inline mode by truncating the label", () => {
+    const layout = computeBoardLayout(rows, {
+      maxColumns: 10,
+      arrangement: "inline",
+    });
+    expect(layout).toEqual({
+      ...base,
+      columns: 10,
+      labelWidth: 4,
+      valueWidth: 5,
+      spacer: 1,
+      stacked: false,
+      compactNumbers: true,
+    });
+  });
+
+  it("truncates the value too when inline has no room", () => {
+    const layout = computeBoardLayout(rows, {
+      maxColumns: 3,
+      arrangement: "inline",
+    });
+    expect(layout).toMatchObject({ columns: 3, labelWidth: 0, valueWidth: 3 });
+  });
+
+  it("always stacks in stacked mode", () => {
+    expect(computeBoardLayout(rows, { arrangement: "stacked" })).toMatchObject({
+      stacked: true,
+      columns: 13,
+      compactNumbers: false,
+    });
   });
 
   it("honours fixed widths", () => {
@@ -85,15 +173,15 @@ describe("rowLines", () => {
   it("builds one inline line with an end-aligned value", () => {
     const layout = computeBoardLayout(rows);
     const [line] = rowLines(rows[0], layout);
-    expect(line?.join("")).toBe("rails         " + "12345");
+    expect(line?.join("")).toBe("oauth         " + "12,345");
   });
 
   it("builds two lines when stacked", () => {
     const layout = computeBoardLayout(rows, { maxColumns: 13 });
     const lines = rowLines(rows[0], layout, "start");
     expect(lines.map((l) => l.join(""))).toEqual([
-      "rails        ",
-      "12345        ",
+      "oauth        ",
+      "12,345       ",
     ]);
   });
 
@@ -102,6 +190,34 @@ describe("rowLines", () => {
     const [line] = rowLines(undefined, layout);
     expect(line).toHaveLength(layout.columns);
     expect(line?.every((c) => c === " ")).toBe(true);
+  });
+});
+
+describe("lineKinds", () => {
+  it("marks label, spacer, and value cells inline", () => {
+    const layout = computeBoardLayout([{ label: "ab", value: "c" }]);
+    expect(lineKinds(layout, 0)).toEqual(["label", "label", "spacer", "value"]);
+  });
+  it("uses one kind per line when stacked", () => {
+    const layout = computeBoardLayout([{ label: "ab", value: "cd" }], {
+      maxColumns: 2,
+    });
+    expect(lineKinds(layout, 0)).toEqual(["label", "label"]);
+    expect(lineKinds(layout, 1)).toEqual(["value", "value"]);
+  });
+});
+
+describe("isTruncated", () => {
+  it("is false when everything fits", () => {
+    expect(isTruncated(rows[0], computeBoardLayout(rows))).toBe(false);
+  });
+  it("is true for cut text or shortened numbers", () => {
+    expect(
+      isTruncated(rows[1], computeBoardLayout(rows, { maxColumns: 8 })),
+    ).toBe(true);
+    expect(
+      isTruncated(rows[0], computeBoardLayout(rows, { maxColumns: 19 })),
+    ).toBe(true);
   });
 });
 
