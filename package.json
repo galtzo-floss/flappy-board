@@ -1,6 +1,6 @@
 {
   "name": "flappy-board",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A themeable split-flap board for Svelte 5 and animated SVG images.",
   "license": "MIT",
   "author": "Peter Boling",
