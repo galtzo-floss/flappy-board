@@ -320,9 +320,12 @@ Text:
 
 Flaps:
 
-- `--flappy-flip-duration`: length of one flap. Default `640ms`.
+- `--flappy-flip-duration`: length of one flap. Default `640ms`. As on a
+  physical board, the upper leaf falls in the first half and the lower leaf
+  lands in the second. The old lower half shows until it is covered.
 - `--flappy-stagger`: delay between neighbouring cells. Default `40ms`.
-- `--flappy-flip-overlap`: delay before the lower leaf falls. Default `70ms`.
+- `--flappy-flip-overlap`: how early the lower leaf starts, before the upper
+  leaf reaches vertical. Default `0ms`.
 - `--flappy-flip-easing-out`, `--flappy-flip-easing-in`: easing for the
   upper and lower leaf.
 - `--flappy-leaf-out-bg`, `--flappy-leaf-in-bg`: leaf backgrounds while

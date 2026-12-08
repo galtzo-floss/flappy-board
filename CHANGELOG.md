@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Flips now follow a physical split-flap. The old lower half stays until the
+  new one lands on it, and the upper leaf finishes falling before the lower
+  leaf moves. Before, the new lower half showed at once and both leaves moved
+  together.
+
+### Changed
+
+- `--flappy-flip-overlap` now means how early the lower leaf starts before the
+  upper leaf reaches vertical. Its default is `0ms` (was a `70ms` delay from
+  the start of the flip).
+
 ## [0.3.0]
 
 ### Added
