@@ -336,6 +336,11 @@
         <span class="flappy-half flappy-bottom">{to}</span>
         {#if changed}
           {#key boardState.cycle}
+            <!-- Like a physical flap: the old bottom stays until the new one
+                 lands on it, after the old top has fallen. -->
+            <span class="flappy-leaf flappy-bottom flappy-leaf-hold">
+              {from}
+            </span>
             <span class="flappy-leaf flappy-top flappy-leaf-out">{from}</span>
             <span class="flappy-leaf flappy-bottom flappy-leaf-in">{to}</span>
           {/key}
@@ -621,22 +626,27 @@
 
   .flappy-leaf {
     --_delay: calc(var(--flappy-i, 0) * var(--flappy-stagger, 40ms));
+    --_half: calc(var(--flappy-flip-duration, 640ms) / 2);
     z-index: 6;
   }
 
+  /* The upper leaf falls to vertical, then its back (the new lower half)
+     lands. Each takes half the flip, so only one half moves at a time. */
   .flappy-leaf-out {
     background: var(--flappy-leaf-out-bg, var(--_face));
-    animation: flappy-top var(--flappy-flip-duration, 640ms)
-      var(--flappy-flip-easing-out, cubic-bezier(0.6, 0, 0.4, 1)) both;
+    animation: flappy-top var(--_half)
+      var(--flappy-flip-easing-out, cubic-bezier(0.45, 0, 0.85, 0.4)) both;
     animation-delay: var(--_delay);
   }
 
   .flappy-leaf-in {
     background: var(--flappy-leaf-in-bg, var(--_face));
     transform: rotateX(90deg);
-    animation: flappy-bottom var(--flappy-flip-duration, 640ms)
-      var(--flappy-flip-easing-in, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
-    animation-delay: calc(var(--_delay) + var(--flappy-flip-overlap, 70ms));
+    animation: flappy-bottom var(--_half)
+      var(--flappy-flip-easing-in, cubic-bezier(0, 0.55, 0.45, 1)) both;
+    animation-delay: calc(
+      var(--_delay) + var(--_half) - var(--flappy-flip-overlap, 0ms)
+    );
   }
 
   @keyframes flappy-top {

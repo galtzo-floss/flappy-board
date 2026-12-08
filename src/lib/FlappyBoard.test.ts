@@ -93,6 +93,35 @@ describe("FlappyBoard", () => {
     expect(srText(container)).toEqual(["resque: 80"]);
   });
 
+  it("keeps the old lower half until the new one lands, like a physical flap", () => {
+    const { container } = render(FlappyBoard, {
+      props: {
+        rows: [
+          { label: "a", value: "x" },
+          { label: "b", value: "y" },
+        ],
+        variant: "compact",
+        interval: 1000,
+      },
+    });
+    vi.advanceTimersByTime(1000);
+    flushSync();
+    const cell = container.querySelector(".flappy-label.flappy-changed")!;
+    const text = (selector: string) =>
+      cell.querySelector(selector)?.textContent;
+    // Static halves already hold the new letter; leaves cover them in order.
+    expect(text(".flappy-half.flappy-top")).toBe("B");
+    expect(text(".flappy-leaf-hold")).toBe("A");
+    expect(text(".flappy-leaf-out")).toBe("A");
+    expect(text(".flappy-leaf-in")).toBe("B");
+    const order = [...cell.querySelectorAll(".flappy-leaf")].map((n) =>
+      ["hold", "out", "in"].find((k) =>
+        n.classList.contains(`flappy-leaf-${k}`),
+      ),
+    );
+    expect(order).toEqual(["hold", "out", "in"]);
+  });
+
   it("does not rotate while paused by prop", () => {
     const { container } = render(FlappyBoard, {
       props: { groups, rowsPerPage: 2, interval: 1000, paused: true },
