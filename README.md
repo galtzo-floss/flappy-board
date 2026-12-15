@@ -1,4 +1,4 @@
-# flappy-board
+# 🕊️ flappy-board
 
 A themeable split-flap board for Svelte 5. It rotates through rows of
 `label` / `value` pairs, with optional switchable groups.
